@@ -3,6 +3,7 @@ package com.alves.picpay.service;
 import com.alves.picpay.domain.Carteira;
 import com.alves.picpay.domain.Estorno;
 import com.alves.picpay.domain.Transacao;
+import com.alves.picpay.domain.enums.EstornoStatus;
 import com.alves.picpay.dto.request.EstornoRequest;
 import com.alves.picpay.dto.response.EstornoResponse;
 import com.alves.picpay.mapper.EstornoMapper;
@@ -50,19 +51,22 @@ public class EstornoService {
     }
 
     public EstornoResponse update(String id, EstornoRequest req, Authentication auth) {
-        Carteira carteira = carteiraRepository.findByUsuarioEmail(auth.getName())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
-        Transacao transacao = transacaoRepository.findByIdAndOrigemId(req.transacaoId(), carteira.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
         Estorno estorno = estornoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Estorno não encontrado."));
 
-        estorno.setTransacao(transacao);
-        estorno.setStatus(req.status());
+        if (!estorno.getTransacao().getOrigem().getUsuario().getEmail().equals(auth.getName())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Não autorizado.");
+        }
+
+        Transacao transacao = transacaoRepository.findById(req.transacaoId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transação não encontrada."));
+
+        if (estorno.getStatus() != EstornoStatus.PENDENTE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Estorno concluido não pode ser alterado.");
+        }
+
         estorno.setMotivo(req.motivo());
-        estorno.setCriadoEm(req.criadoEm());
+        estorno.setTransacao(transacao);
 
         return EstornoMapper.toDTO(estornoRepository.save(estorno));
     }

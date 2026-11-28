@@ -56,7 +56,6 @@ public class CarteiraService {
         carteira.setVersion(req.version());
         carteira.setUsuario(usuario);
         carteira.setStatus(req.status());
-        carteira.setSaldo(req.saldo());
 
         return CarteiraMapper.toDTO(carteiraRepository.save(carteira));
     }
