@@ -16,7 +16,7 @@ import java.util.UUID;
 @Service
 public class RefreshTokenService {
 
-    @Value("${jwt.expiration}")
+    @Value("${jwt.expiration.in.days}")
     private long expiration;
 
     private final RefreshTokenRepository refreshTokenRepository;
@@ -32,7 +32,7 @@ public class RefreshTokenService {
         RefreshToken rt = new RefreshToken();
         rt.setUsuario(usuario);
         rt.setToken(UUID.randomUUID().toString());
-        rt.setExpiraEm(Instant.now().plus(expiration, ChronoUnit.MINUTES));
+        rt.setExpiraEm(Instant.now().plus(expiration, ChronoUnit.DAYS));
         return refreshTokenRepository.save(rt);
     }
 

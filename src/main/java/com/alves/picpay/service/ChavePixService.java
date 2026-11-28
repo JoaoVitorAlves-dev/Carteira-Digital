@@ -43,7 +43,7 @@ public class ChavePixService {
         }
 
         ChavePix entity = ChavePixMapper.toEntity(req, carteira);
-        return ChavePixMapper.toDTO(entity);
+        return ChavePixMapper.toDTO(chavePixRepository.save(entity));
     }
 
     public ChavePixResponse update(String id, ChavePixRequest req, Authentication auth) {

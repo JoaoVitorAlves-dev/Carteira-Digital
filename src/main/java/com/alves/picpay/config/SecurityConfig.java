@@ -37,7 +37,7 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.POST,"/picpay/auth/login", "/picpay/auth/register", "/picpay/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET, "/picpay/auth/list").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/picpay/auth/delete").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/picpay/auth/delete").authenticated()
 
                         .requestMatchers(HttpMethod.POST, "/picpay/endereco/create").authenticated()
                         .requestMatchers(HttpMethod.GET, "/picpay/endereco/list").authenticated()
