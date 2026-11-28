@@ -16,7 +16,6 @@ API REST de carteira digital inspirada em sistemas de pagamentos, desenvolvida c
 - Bean Validation
 - BCrypt
 - Actuator
-- Testcontainers
 
 ## Funcionalidades
 
@@ -31,7 +30,6 @@ API REST de carteira digital inspirada em sistemas de pagamentos, desenvolvida c
 - Gerenciamento de transações.
 - Solicitação e gerenciamento de estornos.
 - Paginação com Spring Data.
-- Migrações de banco de dados com Flyway.
 
 ## Arquitetura
 
@@ -210,9 +208,6 @@ Windows:
 mvnw.cmd spring-boot:run
 ```
 
-## Testes
-
-O projeto inclui dependências de teste para Spring Boot, JPA, Security, Validation, MVC, Flyway e Testcontainers com PostgreSQL, preparando o ambiente para testes automatizados de integração.
 
 ## Objetivo
 
