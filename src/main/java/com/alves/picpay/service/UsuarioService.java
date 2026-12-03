@@ -65,7 +65,7 @@ public class UsuarioService {
     public RefreshTokenResponse login(LoginRequest req) {
         authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(req.username(), req.password()));
 
-        Usuario usuario = usuarioRepository.findByUsername(req.username()).orElseThrow();
+        Usuario usuario = usuarioRepository.findByEmail(req.username()).orElseThrow();
 
         String token = tokenService.gerarToken(usuario.getNome());
         String refresh = refreshTokenService.criar(usuario).getToken();
