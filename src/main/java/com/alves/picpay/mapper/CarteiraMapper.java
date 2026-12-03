@@ -11,7 +11,6 @@ public class CarteiraMapper {
 
     public Carteira toEntity(CarteiraRequest req, Usuario usuario) {
         Carteira carteira = new Carteira();
-        carteira.setSaldo(req.saldo());
         carteira.setStatus(req.status());
         carteira.setUsuario(usuario);
         carteira.setVersion(req.version());

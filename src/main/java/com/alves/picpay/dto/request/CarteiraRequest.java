@@ -9,7 +9,6 @@ import java.math.BigDecimal;
 
 public record CarteiraRequest(
         @NotNull Long usuarioId,
-        @NotNull @PositiveOrZero BigDecimal saldo,
         @NotNull CarteiraStatus status,
         @NotBlank String version
 ) {

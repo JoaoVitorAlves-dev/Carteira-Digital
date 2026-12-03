@@ -17,7 +17,7 @@ public class TokenService {
     @Value("${jwt.secret}")
     private String secret;
 
-    @Value("${jwt.expiration.in.days}")
+    @Value("${jwt.expiration}")
     private long expirationInDays;
 
     public SecretKey getChave() {
@@ -29,7 +29,7 @@ public class TokenService {
                 .signWith(getChave())
                 .subject(username)
                 .issuedAt(new Date())
-                .expiration(Date.from(Instant.now().plus(expirationInDays, ChronoUnit.DAYS)))
+                .expiration(Date.from(Instant.now().plus(expirationInDays, ChronoUnit.HOURS)))
                 .compact();
     }
 

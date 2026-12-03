@@ -2,11 +2,13 @@ package com.alves.picpay.config;
 
 import com.alves.picpay.service.TokenService;
 import com.alves.picpay.service.UsuarioDetailsService;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -16,6 +18,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.logging.Logger;
 
+@Slf4j
 @Component
 public class TokenFilter extends OncePerRequestFilter {
 
@@ -41,8 +44,8 @@ public class TokenFilter extends OncePerRequestFilter {
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
-        } catch (Exception e) {
-            Logger.getLogger(e.getMessage());
+        } catch (JwtException | IllegalArgumentException e) {
+            log.warn(e.getMessage());
         }
         filterChain.doFilter(request, response);
     }

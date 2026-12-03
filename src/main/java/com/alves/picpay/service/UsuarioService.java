@@ -42,7 +42,7 @@ public class UsuarioService {
     public RefreshTokenResponse refresh(RefreshTokenRequest req) {
         RefreshToken refreshToken = refreshTokenService.validarERotacionar(req.refreshToken());
 
-        String token = tokenService.gerarToken(refreshToken.getUsuario().getNome());
+        String token = tokenService.gerarToken(refreshToken.getUsuario().getEmail());
 
         return new RefreshTokenResponse(token, refreshToken.getToken());
     }
@@ -63,11 +63,11 @@ public class UsuarioService {
     }
 
     public RefreshTokenResponse login(LoginRequest req) {
-        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(req.username(), req.password()));
+        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(req.email(), req.password()));
 
-        Usuario usuario = usuarioRepository.findByUsername(req.username()).orElseThrow();
+        Usuario usuario = usuarioRepository.findByEmail(req.email()).orElseThrow();
 
-        String token = tokenService.gerarToken(usuario.getNome());
+        String token = tokenService.gerarToken(usuario.getEmail());
         String refresh = refreshTokenService.criar(usuario).getToken();
 
         return new RefreshTokenResponse(token, refresh);
