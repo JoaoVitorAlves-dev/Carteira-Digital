@@ -21,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.server.ResponseStatusException;
+import org.testcontainers.shaded.org.checkerframework.checker.units.qual.C;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -168,6 +169,7 @@ public class ChavePixServiceTest {
 
                 assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
                 verify(carteiraRepository).findById(req.carteiraId());
+                verify(chavePixRepository, never()).findByIdAndCarteiraId(id, req.carteiraId());
                 verify(chavePixRepository, never()).save(any(ChavePix.class));
             }
 
@@ -186,6 +188,27 @@ public class ChavePixServiceTest {
 
                 assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
                 verify(carteiraRepository).findById(req.carteiraId());
+                verify(chavePixRepository, never()).findByIdAndCarteiraId(id, req.carteiraId());
+                verify(chavePixRepository, never()).save(any(ChavePix.class));
+            }
+
+            @Test
+            void update_req_ativa_false() {
+                String id = UUID.randomUUID().toString();
+                String uuid = UUID.randomUUID().toString();
+                ChavePixRequest req = new ChavePixRequest(uuid, "destino", new BigDecimal("100.00"), false);
+                Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+
+                Usuario usuario = new Usuario(1L, "joao", "012.331.213-21", "joao@gmail.com", "1234", Role.CLIENTE);
+                Carteira carteira = new Carteira(req.carteiraId(), usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+
+                when(carteiraRepository.findById(req.carteiraId())).thenReturn(Optional.of(carteira));
+
+                ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.update(id, req, auth));
+
+                assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+                verify(carteiraRepository).findById(req.carteiraId());
+                verify(chavePixRepository, never()).findByIdAndCarteiraId(id, req.carteiraId());
                 verify(chavePixRepository, never()).save(any(ChavePix.class));
             }
 
