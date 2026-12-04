@@ -17,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -42,6 +43,37 @@ public class ChavePixServiceTest {
 
     @InjectMocks
     private ChavePixService chavePixService;
+
+    @Nested
+    class listarChavePix {
+
+        @Test
+        void listarChavePixAll() {
+            Pageable pageable = PageRequest.of(0, 2, Sort.by("id"));
+
+            ChavePix c1 = new ChavePix(UUID.randomUUID().toString(), null, "destino", new BigDecimal("9120.00"), true);
+            ChavePix c2 = new ChavePix(UUID.randomUUID().toString(), null, "qrcode", new BigDecimal("4430.00"), true);
+            ChavePix c3 = new ChavePix(UUID.randomUUID().toString(), null, "compra", new BigDecimal("210.00"), true);
+
+            Page<ChavePix> pageEntidades = new PageImpl<>(List.of(c1, c2, c3), pageable, 3);
+
+            when(chavePixRepository.findAll(pageable)).thenReturn(pageEntidades);
+
+            Page<ChavePixResponse> result = chavePixService.list(pageable);
+
+            assertEquals(ChavePixMapper.toDTO(c1), result.getContent().get(0));
+            assertEquals(ChavePixMapper.toDTO(c2), result.getContent().get(1));
+            assertEquals(ChavePixMapper.toDTO(c3), result.getContent().get(2));
+
+            assertEquals(3, result.getTotalElements());
+            assertEquals(2, result.getTotalPages());
+            assertEquals(0, result.getNumber());
+            assertEquals(2, result.getSize());
+
+            verify(chavePixRepository).findAll(pageable);
+        }
+
+    }
 
     @Nested
     class criarChavePix {
@@ -111,7 +143,7 @@ public class ChavePixServiceTest {
             ChavePixRequest req = new ChavePixRequest(uuid, "destino", new BigDecimal("150.00"), false);
             Authentication auth = new UsernamePasswordAuthenticationToken("joaovitor@gmail.com", null, List.of());
             Usuario usuario = new Usuario(1L, "João", "121.431.212-93", "joaovitor@gmail.com", "1234", Role.CLIENTE);
-            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("150.00"), CarteiraStatus.ATIVA,"1.0");
+            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("150.00"), CarteiraStatus.ATIVA, "1.0");
 
             when(carteiraRepository.findById(uuid)).thenReturn(Optional.of(carteira));
 
@@ -142,7 +174,7 @@ public class ChavePixServiceTest {
 
                 ChavePixResponse resposta = new ChavePixResponse(id, carteiraCorpo, "destino", new BigDecimal("200.00"), true);
 
-                try(MockedStatic<ChavePixMapper> mocked = mockStatic(ChavePixMapper.class)) {
+                try (MockedStatic<ChavePixMapper> mocked = mockStatic(ChavePixMapper.class)) {
                     mocked.when(() -> ChavePixMapper.toDTO(chavePix)).thenReturn(resposta);
 
                     ChavePixResponse response = chavePixService.update(id, corpo, auth);

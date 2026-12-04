@@ -25,6 +25,9 @@ public class ChavePix {
     @Column(name = "ativa", nullable = false)
     private Boolean ativa;
 
+    public ChavePix() {
+    }
+
     public ChavePix(String id, Carteira carteira, String tipo, BigDecimal valor, Boolean ativa) {
         this.id = id;
         this.carteira = carteira;
