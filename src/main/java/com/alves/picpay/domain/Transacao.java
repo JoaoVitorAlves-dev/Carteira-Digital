@@ -43,6 +43,17 @@ public class Transacao {
     public Transacao() {
     }
 
+    public Transacao(String id, Carteira origem, Carteira destino, TipoTransacao tipo, TransacaoStatus status, String chaveDestino, String idempotencyKey, LocalDateTime criadaEm) {
+        this.id = id;
+        this.origem = origem;
+        this.destino = destino;
+        this.tipo = tipo;
+        this.status = status;
+        this.chaveDestino = chaveDestino;
+        this.idempotencyKey = idempotencyKey;
+        this.criadaEm = criadaEm;
+    }
+
     public String getId() {
         return id;
     }

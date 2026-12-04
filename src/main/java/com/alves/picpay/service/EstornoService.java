@@ -40,12 +40,11 @@ public class EstornoService {
         Transacao transacao = transacaoRepository.findByIdAndOrigemId(req.transacaoId(), carteira.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST));
 
-        Estorno entity = EstornoMapper.toEntity(req, transacao);
-
         if (estornoRepository.existsByTransacaoId(transacao.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
 
+        Estorno entity = EstornoMapper.toEntity(req, transacao);
         return EstornoMapper.toDTO(estornoRepository.save(entity));
     }
 

@@ -32,6 +32,14 @@ public class Estorno {
     public Estorno() {
     }
 
+    public Estorno(String id, Transacao transacao, String motivo, EstornoStatus status, LocalDateTime criadoEm) {
+        this.id = id;
+        this.transacao = transacao;
+        this.motivo = motivo;
+        this.status = status;
+        this.criadoEm = criadoEm;
+    }
+
     public String getId() {
         return id;
     }
