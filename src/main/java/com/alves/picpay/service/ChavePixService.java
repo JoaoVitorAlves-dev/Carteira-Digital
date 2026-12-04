@@ -32,7 +32,7 @@ public class ChavePixService {
 
     public ChavePixResponse create(ChavePixRequest req, Authentication auth) {
         Carteira carteira = carteiraRepository.findById(req.carteiraId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NO_CONTENT));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         if (!carteira.getUsuario().getEmail().equals(auth.getName())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);

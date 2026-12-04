@@ -42,7 +42,7 @@ public class CarteiraService {
         return CarteiraMapper.toDTO(carteiraRepository.save(entity));
     }
 
-    public CarteiraResponse atualizar(String id,CarteiraRequest req, Authentication auth) {
+    public CarteiraResponse atualizar(String id, CarteiraRequest req, Authentication auth) {
         Usuario usuario = usuarioRepository.findById(req.usuarioId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 

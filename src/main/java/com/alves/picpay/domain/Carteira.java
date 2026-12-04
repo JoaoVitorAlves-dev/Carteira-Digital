@@ -30,6 +30,14 @@ public class Carteira {
     public Carteira() {
     }
 
+    public Carteira(String id, Usuario usuario, BigDecimal saldo, CarteiraStatus status, String version) {
+        this.id = id;
+        this.usuario = usuario;
+        this.saldo = saldo;
+        this.status = status;
+        this.version = version;
+    }
+
     public String getId() {
         return id;
     }

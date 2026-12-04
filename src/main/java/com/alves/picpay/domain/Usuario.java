@@ -30,6 +30,15 @@ public class Usuario {
     public Usuario() {
     }
 
+    public Usuario(Long id, String nome, String cpf, String email, String password, Role role) {
+        this.id = id;
+        this.nome = nome;
+        this.cpf = cpf;
+        this.email = email;
+        this.password = password;
+        this.role = role;
+    }
+
     public Long getId() {
         return id;
     }

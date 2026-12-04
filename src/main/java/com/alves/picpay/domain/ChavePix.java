@@ -28,6 +28,14 @@ public class ChavePix {
     public ChavePix() {
     }
 
+    public ChavePix(String id, Carteira carteira, String tipo, BigDecimal valor, Boolean ativa) {
+        this.id = id;
+        this.carteira = carteira;
+        this.tipo = tipo;
+        this.valor = valor;
+        this.ativa = ativa;
+    }
+
     public String getId() {
         return id;
     }
