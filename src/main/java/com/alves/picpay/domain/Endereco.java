@@ -26,6 +26,9 @@ public class Endereco {
     @Column(name = "cep", nullable = false)
     private String cep;
 
+    public Endereco() {
+    }
+
     public Endereco(String id, Usuario usuario, String rua, String cidade, String estado, String cep) {
         this.id = id;
         this.usuario = usuario;

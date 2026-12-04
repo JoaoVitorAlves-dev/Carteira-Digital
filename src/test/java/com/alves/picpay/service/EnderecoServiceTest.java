@@ -46,10 +46,10 @@ public class EnderecoServiceTest {
         @Test
         void criar() {
             String id = UUID.randomUUID().toString();
+            Usuario usuario = new Usuario(1L, "joao", "021.312.212-32", "joao_vitor@gmail.com", "23431", Role.CLIENTE);
             EnderecoRequest req = new EnderecoRequest(1L, "getulio", "joinvile", "sc", "893234-12");
-            Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
-            Usuario usuario = new Usuario(1L, "joao", "021.312.212-32", "joao@gmail.com", "23431", Role.CLIENTE);
-            Endereco endereco = new Endereco(id, usuario, req.rua(), req.cidade(), req.estado(), req.cep());
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao_vitor@gmail.com", null, List.of());
+            Endereco endereco = new Endereco(id, usuario, "getulio", "joinvile", "sc", "893234-12");
             EnderecoResponse resposta = new EnderecoResponse(id, usuario, req.rua(), req.rua(), req.cidade(), req.cep());
 
             when(usuarioRepository.findById(req.usuarioId())).thenReturn(Optional.of(usuario));
@@ -71,7 +71,7 @@ public class EnderecoServiceTest {
 
         @Test
         void criar_usuario_nao_encontrado() {
-            EnderecoRequest req = new EnderecoRequest(1L, "getulio", "joinvile", "sc", "893234-12");
+            EnderecoRequest req = new EnderecoRequest(99L, "getulio", "joinvile", "sc", "893234-12");
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
 
             when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
@@ -107,7 +107,7 @@ public class EnderecoServiceTest {
             String id = UUID.randomUUID().toString();
             Usuario usuario = new Usuario(1L, "joao", "012.331.565-76", "joao_vitor@gmail.com", "12345", Role.CLIENTE);
             EnderecoRequest req = new EnderecoRequest(1L, "getulio", "joinvile", "sc", "893234-12");
-            Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com",null, List.of());
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao_vitor@gmail.com",null, List.of());
             Endereco endereco = new Endereco(id, usuario, req.rua(), req.cidade(), req.estado(), req.cep());
             EnderecoResponse resposta = new EnderecoResponse(id, usuario, req.rua(), req.cidade(), req.estado(), req.cep());
 
@@ -123,7 +123,7 @@ public class EnderecoServiceTest {
                 assertEquals(resposta, atualizar);
                 mocked.verify(() -> EnderecoMapper.toDTO(endereco));
                 verify(usuarioRepository).findById(1L);
-                verify(enderecoRepository.findByIdAndUsuarioId(id, 1L));
+                verify(enderecoRepository).findByIdAndUsuarioId(id, 1L);
                 verify(enderecoRepository).save(endereco);
             }
         }
@@ -131,7 +131,7 @@ public class EnderecoServiceTest {
         @Test
         void usuario_nao_encontrado() {
             String id = UUID.randomUUID().toString();
-            EnderecoRequest req = new EnderecoRequest(1L, "getulio", "joinvile", "sc", "893234-12");
+            EnderecoRequest req = new EnderecoRequest(99L, "getulio", "joinvile", "sc", "893234-12");
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
 
             when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
@@ -165,7 +165,7 @@ public class EnderecoServiceTest {
             String id = UUID.randomUUID().toString();
             EnderecoRequest req = new EnderecoRequest(1L, "getulio", "joinvile", "sc", "893234-12");
             Usuario usuario = new Usuario(1L, "joao", "012.331.565-76", "joao_vitor@gmail.com", "12345", Role.CLIENTE);
-            Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com",null, List.of());
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao_vitor@gmail.com",null, List.of());
 
             when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
             when(enderecoRepository.findByIdAndUsuarioId(id, 1L)).thenReturn(Optional.empty());

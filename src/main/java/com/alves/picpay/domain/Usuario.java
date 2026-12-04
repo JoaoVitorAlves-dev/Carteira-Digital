@@ -27,6 +27,9 @@ public class Usuario {
     @Column(name = "role", nullable = false)
     private Role role;
 
+    public Usuario() {
+    }
+
     public Usuario(Long id, String nome, String cpf, String email, String password, Role role) {
         this.id = id;
         this.nome = nome;
