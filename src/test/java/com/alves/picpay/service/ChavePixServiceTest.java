@@ -122,6 +122,43 @@ public class ChavePixServiceTest {
             verify(chavePixRepository, never()).save(any(ChavePix.class));
         }
 
+        @Nested
+        class update {
+
+            @Test
+            void update() {
+                String id = UUID.randomUUID().toString();
+                String uuidCorpo = UUID.randomUUID().toString();
+                Usuario usuarioCorpo = new Usuario(1L, "joao", "012.312.212-32", "joao@gmail.com", "12345", Role.CLIENTE);
+                ChavePixRequest corpo = new ChavePixRequest(uuidCorpo, "destino", new BigDecimal("1000.00"), true);
+                Carteira carteiraCorpo = new Carteira(uuidCorpo, usuarioCorpo, new BigDecimal("1302.00"), CarteiraStatus.ATIVA, "1.0");
+                Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+
+                ChavePix chavePix = new ChavePix(id, carteiraCorpo, "destino", new BigDecimal("200.00"), true);
+
+                when(carteiraRepository.findById(corpo.carteiraId())).thenReturn(Optional.of(carteiraCorpo));
+                when(chavePixRepository.findByIdAndCarteiraId(id, carteiraCorpo.getId())).thenReturn(Optional.of(chavePix));
+                when(chavePixRepository.save(chavePix)).thenReturn(chavePix);
+
+                ChavePixResponse resposta = new ChavePixResponse(id, carteiraCorpo, "destino", new BigDecimal("200.00"), true);
+
+                try(MockedStatic<ChavePixMapper> mocked = mockStatic(ChavePixMapper.class)) {
+                    mocked.when(() -> ChavePixMapper.toDTO(chavePix)).thenReturn(resposta);
+
+                    ChavePixResponse response = chavePixService.update(id, corpo, auth);
+
+                    assertEquals(resposta, response);
+                    mocked.verify(() -> ChavePixMapper.toDTO(chavePix));
+                    verify(carteiraRepository).findById(corpo.carteiraId());
+                    verify(chavePixRepository).findByIdAndCarteiraId(id, corpo.carteiraId());
+                    verify(chavePixRepository).save(chavePix);
+                }
+            }
+
+
+        }
+
+
     }
 
 }
