@@ -21,7 +21,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.server.ResponseStatusException;
-import org.testcontainers.shaded.org.checkerframework.checker.units.qual.C;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -235,6 +234,26 @@ public class ChavePixServiceTest {
 
         }
 
+        @Nested
+        class deletar {
+
+            @Test
+            void deletar() {
+                String id = UUID.randomUUID().toString();
+                Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+                Usuario usuario = new Usuario(1L, "joao", "012.212.312-21", "joao@gmail.com", "1212", Role.CLIENTE);
+                Carteira carteira = new Carteira(id, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+                ChavePix chavePix = new ChavePix(id, carteira, "destino", new BigDecimal("100.00"), true);
+
+                when(chavePixRepository.findById(id)).thenReturn(Optional.of(chavePix));
+
+                chavePixService.delete(id, auth);
+
+                verify(chavePixRepository).delete(chavePix);
+                verify(chavePixRepository).findById(id);
+            }
+
+        }
 
     }
 
