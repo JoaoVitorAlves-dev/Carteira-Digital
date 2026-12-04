@@ -253,6 +253,20 @@ public class ChavePixServiceTest {
                 verify(chavePixRepository).findById(id);
             }
 
+            @Test
+            void deletar_chavePix_id_notFound() {
+                String id = UUID.randomUUID().toString();
+                Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+
+                when(chavePixRepository.findById(id)).thenReturn(Optional.empty());
+
+                ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.delete(id, auth));
+
+                assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+                verify(chavePixRepository).findById(id);
+                verify(chavePixRepository, never()).delete(any(ChavePix.class));
+            }
+
         }
 
     }
