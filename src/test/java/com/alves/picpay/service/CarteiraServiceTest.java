@@ -17,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -42,6 +43,41 @@ public class CarteiraServiceTest {
 
     @InjectMocks
     private CarteiraService carteiraService;
+
+    @Nested
+    class listar {
+
+        @Test
+        void listar() {
+            Pageable pageable = PageRequest.of(0, 2, Sort.by("id"));
+
+            Usuario u1 = new Usuario(1L, "João", "353.531.252-41", "ytmarcos43@gmail.com", "1345", Role.CLIENTE);
+            Usuario u2 = new Usuario(2L, "Lorenzo", "343.922.672-31", "joao@gmail.com", "1235", Role.CLIENTE);
+            Usuario u3 = new Usuario(3L, "Cadar", "112.233.341-24", "joaovitor@gmail.com", "1345", Role.CLIENTE);
+
+            Carteira c1 = new Carteira(UUID.randomUUID().toString(), u1, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.4");
+            Carteira c2 = new Carteira(UUID.randomUUID().toString(), u2, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.4");
+            Carteira c3 = new Carteira(UUID.randomUUID().toString(), u3, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.4");
+
+            Page<Carteira> carteiras = new PageImpl<>(List.of(c1, c2, c3), pageable, 3);
+
+            when(carteiraRepository.findAll(pageable)).thenReturn(carteiras);
+
+            Page<CarteiraResponse> resultado = carteiraService.listar(pageable);
+
+            assertEquals(CarteiraMapper.toDTO(c1), resultado.getContent().get(0));
+            assertEquals(CarteiraMapper.toDTO(c2), resultado.getContent().get(1));
+            assertEquals(CarteiraMapper.toDTO(c3), resultado.getContent().get(2));
+
+            assertEquals(3, resultado.getTotalElements());
+            assertEquals(2, resultado.getTotalPages());
+            assertEquals(0, resultado.getNumber());
+            assertEquals(2, resultado.getSize());
+
+            verify(carteiraRepository).findAll(pageable);
+        }
+
+    }
 
     @Nested
     class CarteiraCriar {
