@@ -212,6 +212,27 @@ public class ChavePixServiceTest {
                 verify(chavePixRepository, never()).save(any(ChavePix.class));
             }
 
+            @Test
+            void update_chave_pixIdAndCarteiraId_notFound() {
+                String id = UUID.randomUUID().toString();
+                String uuid = UUID.randomUUID().toString();
+                Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+                ChavePixRequest req = new ChavePixRequest(uuid, "destino", new BigDecimal("100.00"), true);
+
+                Usuario usuario = new Usuario(1L, "joao", "012.212.345-21", "joao@gmail.com", "2244", Role.CLIENTE);
+                Carteira carteira = new Carteira(req.carteiraId(), usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+
+                when(carteiraRepository.findById(req.carteiraId())).thenReturn(Optional.of(carteira));
+                when(chavePixRepository.findByIdAndCarteiraId(id, req.carteiraId())).thenReturn(Optional.empty());
+
+                ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.update(id, req, auth));
+
+                assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+                verify(carteiraRepository).findById(req.carteiraId());
+                verify(chavePixRepository).findByIdAndCarteiraId(id, req.carteiraId());
+                verify(chavePixRepository, never()).save(any(ChavePix.class));
+            }
+
         }
 
 
