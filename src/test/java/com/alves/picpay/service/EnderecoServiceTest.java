@@ -24,7 +24,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -96,7 +97,86 @@ public class EnderecoServiceTest {
             verify(usuarioRepository).findById(1L);
             verify(enderecoRepository, never()).save(any(Endereco.class));
         }
+    }
 
+    @Nested
+    class atualizar {
+
+        @Test
+        void atualizar() {
+            String id = UUID.randomUUID().toString();
+            Usuario usuario = new Usuario(1L, "joao", "012.331.565-76", "joao_vitor@gmail.com", "12345", Role.CLIENTE);
+            EnderecoRequest req = new EnderecoRequest(1L, "getulio", "joinvile", "sc", "893234-12");
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com",null, List.of());
+            Endereco endereco = new Endereco(id, usuario, req.rua(), req.cidade(), req.estado(), req.cep());
+            EnderecoResponse resposta = new EnderecoResponse(id, usuario, req.rua(), req.cidade(), req.estado(), req.cep());
+
+            when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
+            when(enderecoRepository.findByIdAndUsuarioId(id, 1L)).thenReturn(Optional.of(endereco));
+            when(enderecoRepository.save(endereco)).thenReturn(endereco);
+
+            try (MockedStatic<EnderecoMapper> mocked = mockStatic(EnderecoMapper.class)) {
+                mocked.when(() -> EnderecoMapper.toDTO(endereco)).thenReturn(resposta);
+
+                EnderecoResponse atualizar = enderecoService.atualizar(id, req, auth);
+
+                assertEquals(resposta, atualizar);
+                mocked.verify(() -> EnderecoMapper.toDTO(endereco));
+                verify(usuarioRepository).findById(1L);
+                verify(enderecoRepository.findByIdAndUsuarioId(id, 1L));
+                verify(enderecoRepository).save(endereco);
+            }
+        }
+
+        @Test
+        void usuario_nao_encontrado() {
+            String id = UUID.randomUUID().toString();
+            EnderecoRequest req = new EnderecoRequest(1L, "getulio", "joinvile", "sc", "893234-12");
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+
+            when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> enderecoService.atualizar(id, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(usuarioRepository).findById(99L);
+            verify(enderecoRepository, never()).save(any(Endereco.class));
+        }
+
+        @Test
+        void usuario_nao_autenticado() {
+            String id = UUID.randomUUID().toString();
+            Usuario usuario = new Usuario(1L, "joao", "012.331.565-76", "joao_vitor@gmail.com", "12345", Role.CLIENTE);
+            EnderecoRequest req = new EnderecoRequest(1L, "getulio", "joinvile", "sc", "893234-12");
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com",null, List.of());
+
+            when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> enderecoService.atualizar(id, req, auth));
+
+            assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+            verify(usuarioRepository).findById(1L);
+            verify(enderecoRepository, never()).findByIdAndUsuarioId(id, 1L);
+            verify(enderecoRepository, never()).save(any(Endereco.class));
+        }
+
+        @Test
+        void enderecoId_and_usuarioId_nao_encontrado() {
+            String id = UUID.randomUUID().toString();
+            EnderecoRequest req = new EnderecoRequest(1L, "getulio", "joinvile", "sc", "893234-12");
+            Usuario usuario = new Usuario(1L, "joao", "012.331.565-76", "joao_vitor@gmail.com", "12345", Role.CLIENTE);
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com",null, List.of());
+
+            when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
+            when(enderecoRepository.findByIdAndUsuarioId(id, 1L)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> enderecoService.atualizar(id, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(usuarioRepository).findById(1L);
+            verify(enderecoRepository).findByIdAndUsuarioId(id, 1L);
+            verify(enderecoRepository, never()).save(any(Endereco.class));
+        }
     }
 
 }
