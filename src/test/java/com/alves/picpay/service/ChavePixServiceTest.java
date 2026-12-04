@@ -267,6 +267,23 @@ public class ChavePixServiceTest {
                 verify(chavePixRepository, never()).delete(any(ChavePix.class));
             }
 
+            @Test
+            void deletar_sem_autenticacao() {
+                String id = UUID.randomUUID().toString();
+                Authentication auth = new UsernamePasswordAuthenticationToken("semautorizacao@gmail.com", null, List.of());
+                Usuario usuario = new Usuario(1L, "joao", "012.212.312-21", "joao@gmail.com", "1212", Role.CLIENTE);
+                Carteira carteira = new Carteira(id, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+                ChavePix chavePix = new ChavePix(id, carteira, "destino", new BigDecimal("100.00"), true);
+
+                when(chavePixRepository.findById(id)).thenReturn(Optional.of(chavePix));
+
+                ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.delete(id, auth));
+
+                assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+                verify(chavePixRepository).findById(id);
+                verify(chavePixRepository, never()).delete(chavePix);
+            }
+
         }
 
     }
