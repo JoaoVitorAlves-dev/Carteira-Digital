@@ -19,6 +19,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -48,6 +49,57 @@ public class EstornoServiceTest {
 
     @InjectMocks
     private EstornoService estornoService;
+
+    @Nested
+    class listar {
+
+        @Test
+        void listar() {
+            Pageable paginas = PageRequest.of(0, 2, Sort.by("id"));
+
+            String id = UUID.randomUUID().toString();
+            LocalDateTime createdAt = LocalDateTime.now();
+
+            Usuario uo1 = new Usuario(1L, "joao", "122.798.434-43", "joao@gmail.com", "1234", Role.CLIENTE);
+            Usuario uo2 = new Usuario(2L, "vitor", "362.586.824-89", "vitor@gmail.com", "5678", Role.CLIENTE);
+            Usuario uo3 = new Usuario(3L, "alves", "482.490.945-56", "alves@gmail.com", "2132", Role.CLIENTE);
+
+            Usuario ud1 = new Usuario(1L, "joao_jesus", "252.748.464-23", "joao_jesus@gmail.com", "7890", Role.CLIENTE);
+            Usuario ud2 = new Usuario(2L, "joao_vitor", "452.836.824-45", "joao_vitor@gmail.com", "8192", Role.CLIENTE);
+            Usuario ud3 = new Usuario(3L, "joao_alves", "322.530.657-67", "joao_alves@gmail.com", "3742", Role.CLIENTE);
+
+            Carteira o1 = new Carteira(id, uo1, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira o2 = new Carteira(id, uo2, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira o3 = new Carteira(id, uo3, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
+
+            Carteira d1 = new Carteira(id, ud1, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira d2 = new Carteira(id, ud2, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira d3 = new Carteira(id, ud3, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+
+            Transacao t1 = new Transacao(id, o1, d1, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "p219SDSAHjdbaskjbdsknd", id, createdAt);
+            Transacao t2 = new Transacao(id, o2, d2, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "p219SDSAHjdbaskjbdsknd", id, createdAt);
+            Transacao t3 = new Transacao(id, o3, d3, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "p219SDSAHjdbaskjbdsknd", id, createdAt);
+
+            Estorno e1 = new Estorno(id, t1, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
+            Estorno e2 = new Estorno(id, t2, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
+            Estorno e3 = new Estorno(id, t3, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
+
+            Page<Estorno> listar = new PageImpl<>(List.of(e1, e2, e3), paginas, 3);
+
+            when(estornoRepository.findAll(paginas)).thenReturn(listar);
+
+            Page<EstornoResponse> list = estornoService.list(paginas);
+
+            assertEquals(EstornoMapper.toDTO(e1), list.getContent().get(0));
+            assertEquals(EstornoMapper.toDTO(e2), list.getContent().get(1));
+            assertEquals(EstornoMapper.toDTO(e3), list.getContent().get(2));
+
+            assertEquals(2, list.getTotalPages());
+            assertEquals(3, list.getTotalElements());
+            assertEquals(2, list.getSize());
+            assertEquals(0, list.getNumber());
+        }
+    }
 
     @Nested
     class criar {
@@ -133,6 +185,7 @@ public class EstornoServiceTest {
         }
 
         @Test
+        @DisplayName("existsByTransacaoId")
         void create_estorno_existente() {
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
             String id = UUID.randomUUID().toString();
@@ -156,9 +209,6 @@ public class EstornoServiceTest {
             verify(estornoRepository).existsByTransacaoId(transacao.getId());
             verify(estornoRepository, never()).save(any(Estorno.class));
         }
-
-
-
     }
 
 }
