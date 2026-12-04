@@ -155,6 +155,21 @@ public class ChavePixServiceTest {
                 }
             }
 
+            @Test
+            void update_carteira_nao_encontrada() {
+                String id = UUID.randomUUID().toString();
+                String uuid = UUID.randomUUID().toString();
+                Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+                ChavePixRequest req = new ChavePixRequest(uuid, "destino", new BigDecimal("100.00"), true);
+
+                when(carteiraRepository.findById(req.carteiraId())).thenReturn(Optional.empty());
+
+                ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.update(id, req, auth));
+
+                assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+                verify(carteiraRepository).findById(req.carteiraId());
+                verify(chavePixRepository, never()).save(any(ChavePix.class));
+            }
 
         }
 
