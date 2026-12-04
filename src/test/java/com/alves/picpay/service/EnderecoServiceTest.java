@@ -215,4 +215,53 @@ public class EnderecoServiceTest {
         }
     }
 
+    @Nested
+    class apagar {
+
+        @Test
+        void apagarEndereco() {
+            String id = UUID.randomUUID().toString();
+            Usuario usuario = new Usuario(1L, "joao", "021.431-212-21", "joao@gmail.com", "2121", Role.CLIENTE);
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+            Endereco endereco = new Endereco(id, usuario, "getulio", "joinvile", "sc", "892132-21");
+
+            when(enderecoRepository.findById(id)).thenReturn(Optional.of(endereco));
+
+            enderecoService.apagarEndereco(id, auth);
+
+            verify(enderecoRepository).findById(id);
+            verify(enderecoRepository).delete(endereco);
+        }
+
+        @Test
+        void endereco_nao_encontrado() {
+            String id = UUID.randomUUID().toString();
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+            when(enderecoRepository.findById(id)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> enderecoService.apagarEndereco(id, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(enderecoRepository).findById(id);
+            verify(enderecoRepository, never()).delete(any(Endereco.class));
+        }
+
+        @Test
+        void endereco_usuario_nao_autenticado() {
+            String id = UUID.randomUUID().toString();
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+            Usuario usuario = new Usuario(1L, "joao", "213.423.545-32", "joaovitor@gmail.com","" , Role.CLIENTE);
+            Endereco endereco = new Endereco(id, usuario, "trilha", "machado", "sc", "192929-23");
+            when(enderecoRepository.findById(id)).thenReturn(Optional.of(endereco));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> enderecoService.apagarEndereco(id, auth));
+
+            assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+            verify(enderecoRepository).findById(id);
+            verify(enderecoRepository, never()).delete(endereco);
+        }
+
+
+    }
+
 }
