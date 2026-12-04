@@ -15,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -39,6 +40,41 @@ public class EnderecoServiceTest {
 
     @InjectMocks
     private EnderecoService enderecoService;
+
+    @Nested
+    class listar {
+
+        @Test
+        void listar() {
+            Pageable pageable = PageRequest.of(0, 2, Sort.by("id"));
+
+            Usuario u1 = new Usuario(1L, "joao_vitor", "021.232.656-31", "joao_vitor_alves@gmail.com", "12345", Role.CLIENTE);
+            Usuario u2 = new Usuario(2L, "joao_alves", "131.342.252-56", "joao_vitor_jesus@gmail.com", "54321", Role.CLIENTE);
+            Usuario u3 = new Usuario(3L, "joao_jesus", "311.462.513-78", "joao@gmail.com", "34521", Role.CLIENTE);
+
+            Endereco e1 = new Endereco(UUID.randomUUID().toString(), u1, "getulio", "joinvile", "sc", "893234-12");
+            Endereco e2 = new Endereco(UUID.randomUUID().toString(), u2, "alpine", "balneario", "sc", "218374-74");
+            Endereco e3 = new Endereco(UUID.randomUUID().toString(), u3, "lhama", "florianopolis", "sc", "5434823-62");
+
+            Page<Endereco> page = new PageImpl<>(List.of(e1, e2, e3), pageable, 3);
+
+            when(enderecoRepository.findAll(pageable)).thenReturn(page);
+
+            Page<EnderecoResponse> resultado = enderecoService.listar(pageable);
+
+            assertEquals(EnderecoMapper.toDTO(e1), resultado.getContent().get(0));
+            assertEquals(EnderecoMapper.toDTO(e2), resultado.getContent().get(1));
+            assertEquals(EnderecoMapper.toDTO(e3), resultado.getContent().get(2));
+
+            assertEquals(3, resultado.getTotalElements());
+            assertEquals(2, resultado.getSize());
+            assertEquals(0, resultado.getNumber());
+            assertEquals(2, resultado.getTotalPages());
+
+            verify(enderecoRepository).findAll(pageable);
+        }
+
+    }
 
     @Nested
     class criar {
