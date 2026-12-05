@@ -1,4 +1,4 @@
-package com.alves.picpay.service;
+package com.alves.picpay.config;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

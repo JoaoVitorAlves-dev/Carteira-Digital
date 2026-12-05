@@ -1,5 +1,6 @@
 package com.alves.picpay.service;
 
+import com.alves.picpay.config.TokenService;
 import com.alves.picpay.domain.RefreshToken;
 import com.alves.picpay.domain.Usuario;
 import com.alves.picpay.domain.enums.Role;

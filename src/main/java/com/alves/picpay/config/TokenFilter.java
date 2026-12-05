@@ -1,6 +1,5 @@
 package com.alves.picpay.config;
 
-import com.alves.picpay.service.TokenService;
 import com.alves.picpay.service.UsuarioDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
