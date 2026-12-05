@@ -25,7 +25,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.web.server.ResponseStatusException;
 
-import javax.swing.text.html.Option;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -61,29 +60,29 @@ public class EstornoServiceTest {
             String id = UUID.randomUUID().toString();
             LocalDateTime createdAt = LocalDateTime.now();
 
-            Usuario uo1 = new Usuario(1L, "joao", "122.798.434-43", "joao@gmail.com", "1234", Role.CLIENTE);
-            Usuario uo2 = new Usuario(2L, "vitor", "362.586.824-89", "vitor@gmail.com", "5678", Role.CLIENTE);
-            Usuario uo3 = new Usuario(3L, "alves", "482.490.945-56", "alves@gmail.com", "2132", Role.CLIENTE);
+            Usuario uo1 = new Usuario(1L, "João Victor Alves", "123.456.789-01", "joao@email.com", "Joao@123", Role.CLIENTE);
+            Usuario uo2 = new Usuario(2L, "Maria Oliveira", "234.567.890-12", "maria@email.com", "Maria@123", Role.CLIENTE);
+            Usuario uo3 = new Usuario(3L, "Pedro Henrique", "345.678.901-23", "pedro@email.com", "Pedro@123", Role.CLIENTE);
 
-            Usuario ud1 = new Usuario(1L, "joao_jesus", "252.748.464-23", "joao_jesus@gmail.com", "7890", Role.CLIENTE);
-            Usuario ud2 = new Usuario(2L, "joao_vitor", "452.836.824-45", "joao_vitor@gmail.com", "8192", Role.CLIENTE);
-            Usuario ud3 = new Usuario(3L, "joao_alves", "322.530.657-67", "joao_alves@gmail.com", "3742", Role.CLIENTE);
+            Usuario ud1 = new Usuario(4L, "Ana Carolina", "456.789.012-34", "ana@email.com", "Ana@123", Role.CLIENTE);
+            Usuario ud2 = new Usuario(5L, "Lucas Ferreira", "567.890.123-45", "lucas@email.com", "Lucas@123", Role.CLIENTE);
+            Usuario ud3 = new Usuario(6L, "Beatriz Santos", "678.901.234-56", "bia@email.com", "Bia@123", Role.CLIENTE);
 
-            Carteira o1 = new Carteira(id, uo1, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira o2 = new Carteira(id, uo2, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira o3 = new Carteira(id, uo3, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira o1 = new Carteira(id, uo1, new BigDecimal("5000.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira o2 = new Carteira(id, uo2, new BigDecimal("2500.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira o3 = new Carteira(id, uo3, new BigDecimal("8750.00"), CarteiraStatus.ATIVA, "1.0");
 
-            Carteira d1 = new Carteira(id, ud1, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira d2 = new Carteira(id, ud2, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira d3 = new Carteira(id, ud3, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira d1 = new Carteira(id, ud1, new BigDecimal("1200.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira d2 = new Carteira(id, ud2, new BigDecimal("12000.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira d3 = new Carteira(id, ud3, new BigDecimal("950.00"), CarteiraStatus.ATIVA, "1.0");
 
-            Transacao t1 = new Transacao(id, o1, d1, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "p219SDSAHjdbaskjbdsknd", id, createdAt);
-            Transacao t2 = new Transacao(id, o2, d2, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "p219SDSAHjdbaskjbdsknd", id, createdAt);
-            Transacao t3 = new Transacao(id, o3, d3, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "p219SDSAHjdbaskjbdsknd", id, createdAt);
+            Transacao t1 = new Transacao(id, o1, d1, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "550e8400-e29b-41d4-a716-446655440000", id, createdAt);
+            Transacao t2 = new Transacao(id, o2, d2, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "bia@email.com", id, createdAt);
+            Transacao t3 = new Transacao(id, o3, d3, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "+5511998765432", id, createdAt);
 
-            Estorno e1 = new Estorno(id, t1, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
-            Estorno e2 = new Estorno(id, t2, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
-            Estorno e3 = new Estorno(id, t3, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
+            Estorno e1 = new Estorno(id, t1, "Transferência realizada por engano", EstornoStatus.PENDENTE, createdAt);
+            Estorno e2 = new Estorno(id, t2, "Valor enviado incorretamente", EstornoStatus.CONCLUIDO, createdAt);
+            Estorno e3 = new Estorno(id, t3, "Serviço não realizado", EstornoStatus.RECUSADO, createdAt);
 
             Page<Estorno> listar = new PageImpl<>(List.of(e1, e2, e3), paginas, 3);
 
@@ -110,15 +109,15 @@ public class EstornoServiceTest {
         void create() {
             String id = UUID.randomUUID().toString();
             LocalDateTime createdAt = LocalDateTime.now();
-            EstornoRequest req = new EstornoRequest(id, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
+            EstornoRequest req = new EstornoRequest(id, "Transferência duplicada", EstornoStatus.PENDENTE, createdAt);
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
             Usuario uo = new Usuario(1L, "joao", "022.456.533-43", "joao@gmail.com", "2121", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "joao_vitor", "022.456.533-43", "joao_vitor@gmail.com", "2121", Role.CLIENTE);
             Carteira origem = new Carteira(id, uo, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
             Carteira destino = new Carteira(id, ud, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
             Carteira carteira = new Carteira(id, uo, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
-            Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "p219SDSAHjdbaskjbdsknd", id, createdAt);
-            Estorno estorno = new Estorno(id, transacao, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
+            Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "345.678.901-23", id, createdAt);
+            Estorno estorno = new Estorno(id, transacao, "Transferência duplicada", EstornoStatus.PENDENTE, createdAt);
             EstornoResponse resposta = new EstornoResponse(id, transacao, estorno.getMotivo(), estorno.getStatus(), createdAt);
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(carteira));
@@ -147,7 +146,7 @@ public class EstornoServiceTest {
         void create_carteira_nao_encontrada() {
             String id = UUID.randomUUID().toString();
             LocalDateTime createdAt = LocalDateTime.now();
-            EstornoRequest req = new EstornoRequest(id, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
+            EstornoRequest req = new EstornoRequest(id, "Destinatário incorreto", EstornoStatus.PENDENTE, createdAt);
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
             Usuario usuario = new Usuario(1L, "joao", "022.456.533-43", "joao@gmail.com", "2121", Role.CLIENTE);
             Carteira origem = new Carteira(UUID.randomUUID().toString(), usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
@@ -171,7 +170,7 @@ public class EstornoServiceTest {
             Usuario usuario = new Usuario(1L, "joao", "033.534.323-32", "joao@gmail.com", "3212", Role.CLIENTE);
             Carteira carteira = new Carteira(id, usuario, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "1.0");
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
-            EstornoRequest req = new EstornoRequest(id, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
+            EstornoRequest req = new EstornoRequest(id, "Destinatário incorreto", EstornoStatus.PENDENTE, createdAt);
             Carteira origem = new Carteira(id, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(carteira));
@@ -196,8 +195,8 @@ public class EstornoServiceTest {
             Carteira carteira = new Carteira(id, usuario, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "1.0");
             Carteira origem = new Carteira(id, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
             Carteira destino = new Carteira(id, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
-            Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "p219SDSAHjdbaskjbdsknd", id, createdAt);
-            EstornoRequest req = new EstornoRequest(id, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
+            Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "550e8400-e29b-41d4-a716-446655440000", id, createdAt);
+            EstornoRequest req = new EstornoRequest(id, "Destinatário incorreto", EstornoStatus.PENDENTE, createdAt);
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(carteira));
             when(transacaoRepository.findByIdAndOrigemId(id, origem.getId())).thenReturn(Optional.of(transacao));
@@ -221,22 +220,22 @@ public class EstornoServiceTest {
         void update() {
             String id = UUID.randomUUID().toString();
             LocalDateTime createdAt = LocalDateTime.now();
-            EstornoRequest req = new EstornoRequest(id, "cancelamento", EstornoStatus.PENDENTE, createdAt);
+            EstornoRequest req = new EstornoRequest(id, "Transferência realizada por engano", EstornoStatus.PENDENTE, createdAt);
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
             Usuario uo = new Usuario(1L, "joao", "021.211.212-22", "joao@gmail.com", "3456", Role.CLIENTE);
             Usuario ud = new Usuario(1L, "joao", "021.211.212-22", "joao@gmail.com", "3456", Role.CLIENTE);
             Carteira origem = new Carteira(id, uo, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
             Carteira destino = new Carteira(id, ud, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
             Carteira carteira = new Carteira(id, uo, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
-            Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "21212kandsi", id, createdAt);
-            Estorno estorno = new Estorno(id, transacao, "errado", EstornoStatus.PENDENTE, createdAt);
+            Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "+5511987654321", id, createdAt);
+            Estorno estorno = new Estorno(id, transacao, "Transferência realizada por engano", EstornoStatus.PENDENTE, createdAt);
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(carteira));
             when(transacaoRepository.findByIdAndOrigemId(id, origem.getId())).thenReturn(Optional.of(transacao));
             when(estornoRepository.findById(id)).thenReturn(Optional.of(estorno));
             when(estornoRepository.save(estorno)).thenReturn(estorno);
 
-            EstornoResponse resposta = new EstornoResponse(id, transacao, "errado", EstornoStatus.PENDENTE, createdAt);
+            EstornoResponse resposta = new EstornoResponse(id, transacao, "Transferência realizada por engano", EstornoStatus.PENDENTE, createdAt);
 
             try (MockedStatic<EstornoMapper> mocked = mockStatic(EstornoMapper.class)) {
                 mocked.when(() -> EstornoMapper.toDTO(estorno)).thenReturn(resposta);
@@ -257,9 +256,9 @@ public class EstornoServiceTest {
         void update_carteira_nao_encontrada() {
             String id = UUID.randomUUID().toString();
             LocalDateTime createdAt = LocalDateTime.now();
-            Usuario usuario = new Usuario(1L, "joao", "121.212.211-21", "joaovitor@gmail.com", "2121", Role.CLIENTE);
+            Usuario usuario = new Usuario(1L, "joao", "345.678.901-23", "joaovitor@gmail.com", "Joao@123", Role.CLIENTE);
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
-            EstornoRequest req = new EstornoRequest(id, "errado", EstornoStatus.PENDENTE, createdAt);
+            EstornoRequest req = new EstornoRequest(id, "Transferência realizada por engano", EstornoStatus.PENDENTE, createdAt);
             Carteira origem = new Carteira(id, usuario, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "1.0");
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
@@ -279,14 +278,14 @@ public class EstornoServiceTest {
             String id = UUID.randomUUID().toString();
             LocalDateTime createdAt = LocalDateTime.now();
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
-            EstornoRequest req = new EstornoRequest(id, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
+            EstornoRequest req = new EstornoRequest(id, "Valor enviado incorretamente", EstornoStatus.PENDENTE, createdAt);
             Usuario uo = new Usuario(1L, "joao", "212.212.212-21", "joao@gmail.com", "2121", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "joao_vitor", "212.212.212-21", "joaovitor@gmail.com", "2121", Role.CLIENTE);
 
             Carteira carteira = new Carteira(id, uo, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "1.0");
             Carteira destino = new Carteira(id, ud, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "1.0");
 
-            Transacao origem = new Transacao(id, carteira, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "212121", id, createdAt);
+            Transacao origem = new Transacao(id, carteira, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "a6ddab84-64af-4467-93f1-244b50b89f07", id, createdAt);
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(carteira));
             when(transacaoRepository.findByIdAndOrigemId(id, origem.getId())).thenReturn(Optional.of(origem));
@@ -306,8 +305,8 @@ public class EstornoServiceTest {
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
             Carteira carteira = new Carteira(id, uo, new BigDecimal("300.00"), CarteiraStatus.ATIVA, "1.0");
             Carteira destino = new Carteira(id, ud, new BigDecimal("300.00"), CarteiraStatus.ATIVA, "1.0");
-            Transacao transacao = new Transacao(id, carteira, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "dwjiadisod", id, createdAt);
-            EstornoRequest req = new EstornoRequest(id, "pagamento errado", EstornoStatus.PENDENTE, createdAt);
+            Transacao transacao = new Transacao(id, carteira, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "cef5d1fe-9993-4a31-82fd-0a875e7f4a08", id, createdAt);
+            EstornoRequest req = new EstornoRequest(id, "Valor enviado incorretamente", EstornoStatus.PENDENTE, createdAt);
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(carteira));
             when(transacaoRepository.findByIdAndOrigemId(id, carteira.getId())).thenReturn(Optional.of(transacao));
@@ -320,6 +319,93 @@ public class EstornoServiceTest {
             verify(transacaoRepository).findByIdAndOrigemId(id, carteira.getId());
             verify(estornoRepository).findById(id);
             verify(estornoRepository, never()).save(any(Estorno.class));
+        }
+
+        @Nested
+        class deletar {
+
+            @Test
+            void deletar() {
+                String id = UUID.randomUUID().toString();
+                LocalDateTime createdAt = LocalDateTime.now();
+                Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+                Usuario uo = new Usuario(1L, "joao", "716.604.960-04", "joao@gmail.com", "1111", Role.CLIENTE);
+                Usuario ud = new Usuario(2L, "joao_vitor", "434.058.290-54", "joao_vitor@gmail.com", "2222", Role.CLIENTE);
+                Carteira origem = new Carteira(id, uo, new BigDecimal("5000.00"), CarteiraStatus.ATIVA, "1.0");
+                Carteira destino = new Carteira(id, ud, new BigDecimal("5221.00"), CarteiraStatus.ATIVA, "2.0");
+                Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.PENDENTE, "fdf11bb6-3001-4581-98d2-ec5480203288", id, createdAt);
+                Estorno estorno = new Estorno(id, transacao, "Valor enviado incorretamente", EstornoStatus.PENDENTE, createdAt);
+
+                when(estornoRepository.findById(id)).thenReturn(Optional.of(estorno));
+                when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(origem));
+
+                estornoService.delete(id, auth);
+
+                verify(estornoRepository).findById(id);
+                verify(carteiraRepository).findByUsuarioEmail(auth.getName());
+                verify(estornoRepository).delete(estorno);
+            }
+
+            @Test
+            void deletar_estorno_nao_encontrado() {
+                String id = UUID.randomUUID().toString();
+                Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+                when(estornoRepository.findById(id)).thenReturn(Optional.empty());
+
+                ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> estornoService.delete(id, auth));
+
+                assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+                verify(estornoRepository).findById(id);
+                verify(carteiraRepository, never()).findByUsuarioEmail(auth.getName());
+                verify(estornoRepository, never()).delete(any(Estorno.class));
+            }
+
+            @Test
+            void deletar_carteira_nao_encontrada() {
+                String id = UUID.randomUUID().toString();
+                LocalDateTime createdAt = LocalDateTime.now();
+                Authentication auth = new UsernamePasswordAuthenticationToken("renatoramos@pp33.com.br", null, List.of());
+                Usuario uo = new Usuario(1L, "Ruan Renato Cauã Ramos", "112.548.379-22", "renatoramos@pp33.com.br", "b7eFkwitez", Role.CLIENTE);
+                Usuario ud = new Usuario(2L, "Tânia Isabela Adriana Moura", "550.528.419-14", "tania_isabela_moura@nokia.com", "RSuufl1DrX", Role.CLIENTE);
+                Carteira origem = new Carteira(id, uo, new BigDecimal("4000.00"), CarteiraStatus.ATIVA, "1.0");
+                Carteira destino = new Carteira(id, ud, new BigDecimal("2000.00"), CarteiraStatus.ATIVA, "1.0");
+                Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.PAGAMENTO, TransacaoStatus.CONCLUIDA, "25be454d-5c71-4ab4-8a32-a1b4fc9d1e3f", id, createdAt);
+                Estorno estorno = new Estorno(id, transacao, "Valor enviado incorretamente", EstornoStatus.CONCLUIDO, createdAt);
+
+                when(estornoRepository.findById(id)).thenReturn(Optional.of(estorno));
+                when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
+
+                ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> estornoService.delete(id, auth));
+
+                assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+                verify(estornoRepository).findById(id);
+                verify(carteiraRepository).findByUsuarioEmail(auth.getName());
+                verify(estornoRepository, never()).delete(estorno);
+            }
+
+            @Test
+            void deletar_estorno_nao_autenticado() {
+                String id = UUID.randomUUID().toString();
+                LocalDateTime createdAt = LocalDateTime.now();
+                Authentication auth = new UsernamePasswordAuthenticationToken("jorgeigordacosta@afujita.com.br", null, List.of());
+                Usuario uo = new Usuario(1L, "Oliver Lucca Alves", "613.184.409-71", "oliver.lucca.alves@castromobile.com.br", "oThiQRxb32", Role.CLIENTE);
+                Usuario ud = new Usuario(2L, "Jorge Igor Pietro da Costa", "755.268.559-02", "jorgeigordacosta@afujita.com.br", "dgquqceFhU", Role.CLIENTE);
+                Carteira origem = new Carteira(id, uo, new BigDecimal("2034.32"), CarteiraStatus.ATIVA, "1.0");
+                Carteira destino = new Carteira(id, ud, new BigDecimal("5032.32"), CarteiraStatus.ATIVA, "1.0");
+                Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.DEPOSITO, TransacaoStatus.PENDENTE, "", id, createdAt);
+                Estorno estorno = new Estorno(id, transacao, "Valor enviado incorretamente", EstornoStatus.PENDENTE, createdAt);
+
+                when(estornoRepository.findById(id)).thenReturn(Optional.of(estorno));
+                when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(destino));
+
+                ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> estornoService.delete(id, auth));
+
+                assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+                verify(estornoRepository).findById(id);
+                verify(carteiraRepository).findByUsuarioEmail(auth.getName());
+                verify(estornoRepository, never()).delete(estorno);
+            }
+
         }
 
     }
