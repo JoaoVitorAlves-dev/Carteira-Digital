@@ -27,9 +27,6 @@ public class Carteira {
     @Column(name = "version", nullable = false)
     private String version;
 
-    public Carteira() {
-    }
-
     public Carteira(String id, Usuario usuario, BigDecimal saldo, CarteiraStatus status, String version) {
         this.id = id;
         this.usuario = usuario;

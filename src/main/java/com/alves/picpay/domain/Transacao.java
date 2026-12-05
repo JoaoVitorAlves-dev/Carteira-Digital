@@ -40,9 +40,6 @@ public class Transacao {
     @Column(name = "criada_em", nullable = false)
     private LocalDateTime criadaEm;
 
-    public Transacao() {
-    }
-
     public Transacao(String id, Carteira origem, Carteira destino, TipoTransacao tipo, TransacaoStatus status, String chaveDestino, String idempotencyKey, LocalDateTime criadaEm) {
         this.id = id;
         this.origem = origem;
