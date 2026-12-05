@@ -25,6 +25,13 @@ public class RefreshToken {
     public RefreshToken() {
     }
 
+    public RefreshToken(String id, String token, Usuario usuario, Instant expiraEm) {
+        this.id = id;
+        this.token = token;
+        this.usuario = usuario;
+        this.expiraEm = expiraEm;
+    }
+
     public String getId() {
         return id;
     }
