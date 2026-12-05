@@ -46,26 +46,27 @@ public class TransacaoService {
     }
 
     public TransacaoResponse update(String id, TransacaoRequest req, Authentication auth) {
-        Carteira origem = carteiraRepository.findByUsuarioEmail(auth.getName())
+        Transacao transacao = transacaoRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        if (!origem.getId().equals(req.carteiraOrigemId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
+        Carteira origem = carteiraRepository.findById(req.carteiraOrigemId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         Carteira destino = carteiraRepository.findById(req.carteiraDestinoId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        Transacao transacao = transacaoRepository.findByIdAndOrigemId(id, origem.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (!transacao.getOrigem().getUsuario().getEmail().equals(auth.getName())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        if (transacao.getOrigem() != origem) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
 
-        Transacao entity = TransacaoMapper.toEntity(req, destino, origem);
-
-        transacao.setTipo(entity.getTipo());
-        transacao.setStatus(entity.getStatus());
-        transacao.setOrigem(entity.getOrigem());
-        transacao.setDestino(entity.getDestino());
-        transacao.setChaveDestino(entity.getChaveDestino());
+        transacao.setDestino(destino);
+        transacao.setTipo(req.tipoTransacao());
+        transacao.setCriadaEm(req.criadoEm());
+        transacao.setChaveDestino(req.chaveDestino());
+        transacao.setStatus(req.status());
 
         return TransacaoMapper.toDTO(transacaoRepository.save(transacao));
     }

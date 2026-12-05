@@ -213,7 +213,194 @@ public class TransacaoServiceTest {
             verify(carteiraRepository).findById(req.carteiraDestinoId());
             verify(transacaoRepository, never()).save(any(Transacao.class));
         }
+    }
 
+    @Nested
+    class update {
+
+        @Test
+        void update() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("andrerobertonascimento@pubdesign.com.br", null, List.of());
+            LocalDateTime createdAt = LocalDateTime.now();
+            String origemId = UUID.randomUUID().toString();
+            String destinoId = UUID.randomUUID().toString();
+            String idempotencykey1 = UUID.randomUUID().toString();
+            String idTransacao = UUID.randomUUID().toString();
+            Usuario uo = new Usuario(1L, "André Roberto Pedro Henrique Nascimento", "667.359.239-79", "andrerobertonascimento@pubdesign.com.br", "J8EUOguuDZ", Role.CLIENTE);
+            Usuario ud = new Usuario(2L, "Catarina Tânia Renata de Paula", "760.322.029-76", "catarina_tania_depaula@metroquali.com.br", "I4XKGmdM7F", Role.CLIENTE);
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("5984.21"), CarteiraStatus.ATIVA, "1.0");
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("4984.64"), CarteiraStatus.ATIVA, "1.0");
+            TransacaoRequest req = new TransacaoRequest(origemId, destinoId, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "23b7491d-6308-41e8-9524-db3abf854b8a", idempotencykey1, createdAt);
+            Transacao transacao = new Transacao(idTransacao, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "23b7491d-6308-41e8-9524-db3abf854b8a", idempotencykey1, createdAt);
+            TransacaoResponse resposta = new TransacaoResponse(idTransacao, origem, destino, TipoTransacao.PIX, "23b7491d-6308-41e8-9524-db3abf854b8a", idempotencykey1, createdAt);
+
+            when(carteiraRepository.findById(req.carteiraOrigemId())).thenReturn(Optional.of(origem));
+            when(carteiraRepository.findById(req.carteiraDestinoId())).thenReturn(Optional.of(destino));
+            when(transacaoRepository.findById(idTransacao)).thenReturn(Optional.of(transacao));
+            when(transacaoRepository.save(transacao)).thenReturn(transacao);
+
+            try (MockedStatic<TransacaoMapper> mocked = mockStatic(TransacaoMapper.class)) {
+                mocked.when(() -> TransacaoMapper.toDTO(transacao)).thenReturn(resposta);
+
+                TransacaoResponse response = transacaoService.update(idTransacao, req, auth);
+
+                mocked.verify(() -> TransacaoMapper.toDTO(transacao));
+                assertEquals(resposta, response);
+                verify(carteiraRepository).findById(req.carteiraOrigemId());
+                verify(carteiraRepository).findById(req.carteiraDestinoId());
+                verify(transacaoRepository).findById(idTransacao);
+                verify(transacaoRepository).save(transacao);
+            }
+        }
+
+        @Test
+        void update_transacao_nao_encontrada() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("breno_caua_drumond@urbam.com.br", null, List.of());
+            String id = UUID.randomUUID().toString();
+            String idempotencykey = UUID.randomUUID().toString();
+            String origemId = UUID.randomUUID().toString();
+            String destinoId = UUID.randomUUID().toString();
+            LocalDateTime createdAt = LocalDateTime.now();
+            TransacaoRequest req = new TransacaoRequest(origemId, destinoId, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "7009d17e-fe23-444c-ba8f-012df635582c", idempotencykey, createdAt);
+
+            when(transacaoRepository.findById(id)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> transacaoService.update(id, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(transacaoRepository).findById(id);
+            verify(carteiraRepository, never()).findById(origemId);
+            verify(carteiraRepository, never()).findById(destinoId);
+            verify(transacaoRepository, never()).save(any(Transacao.class));
+        }
+
+        @Test
+        void update_origem_nao_encontrada() {
+            String id = UUID.randomUUID().toString();
+            String idempotencykey = UUID.randomUUID().toString();
+            String origemId = UUID.randomUUID().toString();
+            String destinoId = UUID.randomUUID().toString();
+            Authentication auth = new UsernamePasswordAuthenticationToken("yago.filipe.rocha@estadao.com.br", null, List.of());
+
+            LocalDateTime createdAt = LocalDateTime.now();
+
+            Usuario uo = new Usuario(1L, "Yago Filipe Tomás Rocha", "211.112.389-79", "yago.filipe.rocha@estadao.com.br", "yPKwgzy1gn", Role.CLIENTE);
+            Usuario ud = new Usuario(2L, "João Pedro Henrique Alves", "251.618.929-00", "joaopedroalves@fertau.com.br", "DHMx5TtH5U", Role.CLIENTE);
+
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "2.0");
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("431.00"), CarteiraStatus.ATIVA, "2.0");
+
+            Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.CONCLUIDA, "997afd32-b198-4fe8-892b-f6c4c91234a4", idempotencykey, createdAt);
+
+            TransacaoRequest req = new TransacaoRequest(origemId, destinoId, TipoTransacao.PAGAMENTO, TransacaoStatus.CONCLUIDA, "997afd32-b198-4fe8-892b-f6c4c91234a4", idempotencykey, createdAt);
+
+            when(transacaoRepository.findById(id)).thenReturn(Optional.of(transacao));
+            when(carteiraRepository.findById(req.carteiraOrigemId())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> transacaoService.update(id, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(transacaoRepository).findById(id);
+            verify(carteiraRepository).findById(req.carteiraOrigemId());
+            verify(carteiraRepository, never()).findById(req.carteiraDestinoId());
+            verify(transacaoRepository, never()).save(transacao);
+        }
+
+        @Test
+        void update_destino_nao_encontrada() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("claudia_fabiana_dasneves@caporal.biz", null, List.of());
+            String id = UUID.randomUUID().toString();
+            String idempotencykey = UUID.randomUUID().toString();
+            String origemId = UUID.randomUUID().toString();
+            String destinoId = UUID.randomUUID().toString();
+
+            LocalDateTime createdAt = LocalDateTime.now();
+
+            Usuario uo = new Usuario(1L, "Cláudia Fabiana das Neves", "107.215.539-74", "claudia_fabiana_dasneves@caporal.biz", "UNxelBOazG", Role.CLIENTE);
+            Usuario ud = new Usuario(2L, "Murilo Thiago Cavalcanti", "740.879.139-61", "murilo_thiago_cavalcanti@suzano.com.br", "JiCzRR8WQB", Role.CLIENTE);
+
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("6043.00"), CarteiraStatus.ATIVA, "2.0");
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("2182.00"), CarteiraStatus.ATIVA, "2.0");
+
+            Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.CONCLUIDA, "602997d9-58ec-4188-84e0-591e1821c04f", idempotencykey, createdAt);
+            TransacaoRequest req = new TransacaoRequest(origemId, destinoId, TipoTransacao.PAGAMENTO, TransacaoStatus.CONCLUIDA, "602997d9-58ec-4188-84e0-591e1821c04f", idempotencykey, createdAt);
+
+            when(transacaoRepository.findById(id)).thenReturn(Optional.of(transacao));
+            when(carteiraRepository.findById(req.carteiraOrigemId())).thenReturn(Optional.of(origem));
+            when(carteiraRepository.findById(req.carteiraDestinoId())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> transacaoService.update(id, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(transacaoRepository).findById(id);
+            verify(carteiraRepository).findById(req.carteiraOrigemId());
+            verify(carteiraRepository).findById(req.carteiraDestinoId());
+            verify(transacaoRepository, never()).save(transacao);
+        }
+
+        @Test
+        void update_nao_autenticado() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("cecilia_aparicio@ig.com", null, List.of());
+            String id = UUID.randomUUID().toString();
+            String idempotencykey = UUID.randomUUID().toString();
+            String origemId = UUID.randomUUID().toString();
+            String destinoId = UUID.randomUUID().toString();
+
+            LocalDateTime createdAt = LocalDateTime.now();
+
+            Usuario uo = new Usuario(1L, "Liz Jennifer Bruna Carvalho", "734.256.009-07", "lizjennifercarvalho@hoatmail.com", "UNxelBOazG", Role.CLIENTE);
+            Usuario ud = new Usuario(2L, "Severino Renan Vitor Souza", "217.061.129-04", "severino_souza@br.loreal.com", "mZe6dhnxRG", Role.CLIENTE);
+
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("4833.00"), CarteiraStatus.ATIVA, "2.0");
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("3216.00"), CarteiraStatus.ATIVA, "2.0");
+
+            Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.CONCLUIDA, "63b88b29-e08d-4c64-a15c-050df45be499", idempotencykey, createdAt);
+            TransacaoRequest req = new TransacaoRequest(origemId, destinoId, TipoTransacao.PAGAMENTO, TransacaoStatus.CONCLUIDA, "63b88b29-e08d-4c64-a15c-050df45be499", idempotencykey, createdAt);
+
+            when(transacaoRepository.findById(id)).thenReturn(Optional.of(transacao));
+            when(carteiraRepository.findById(req.carteiraOrigemId())).thenReturn(Optional.of(origem));
+            when(carteiraRepository.findById(req.carteiraDestinoId())).thenReturn(Optional.of(destino));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> transacaoService.update(id, req, auth));
+
+            assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+            verify(transacaoRepository).findById(id);
+            verify(carteiraRepository).findById(req.carteiraOrigemId());
+            verify(carteiraRepository).findById(req.carteiraDestinoId());
+            verify(transacaoRepository, never()).save(transacao);
+        }
+
+        @Test
+        void update_origem_diferentes() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("breno.martin.aragao@tam.com.br", null, List.of());
+            String id = UUID.randomUUID().toString();
+            String idempotencykey = UUID.randomUUID().toString();
+            String origemId = UUID.randomUUID().toString();
+            String destinoId = UUID.randomUUID().toString();
+
+            LocalDateTime createdAt = LocalDateTime.now();
+
+            Usuario uo = new Usuario(1L, "Breno Martin Marcos Vinicius Aragão", "120.694.279-78", "breno.martin.aragao@tam.com.br", "o2UWhycth4", Role.CLIENTE);
+            Usuario ud = new Usuario(2L, "Emanuel Cauê Jorge Monteiro", "327.881.139-94", "emanuel-monteiro90@bol.co.br", "XM329DnOhc", Role.CLIENTE);
+
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("9218.00"), CarteiraStatus.ATIVA, "2.0");
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("1202.00"), CarteiraStatus.ATIVA, "2.0");
+
+            Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.CONCLUIDA, "937cbd3e-6edc-42e6-bb54-d8fb234a97cd", idempotencykey, createdAt);
+            TransacaoRequest req = new TransacaoRequest(origemId, destinoId, TipoTransacao.PAGAMENTO, TransacaoStatus.CONCLUIDA, "937cbd3e-6edc-42e6-bb54-d8fb234a97cd", idempotencykey, createdAt);
+
+            when(transacaoRepository.findById(id)).thenReturn(Optional.of(transacao));
+            when(carteiraRepository.findById(req.carteiraOrigemId())).thenReturn(Optional.of(destino));
+            when(carteiraRepository.findById(req.carteiraDestinoId())).thenReturn(Optional.of(destino));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> transacaoService.update(id, req, auth));
+
+            assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+            verify(transacaoRepository).findById(id);
+            verify(carteiraRepository).findById(req.carteiraOrigemId());
+            verify(carteiraRepository).findById(req.carteiraDestinoId());
+            verify(transacaoRepository, never()).save(transacao);
+        }
 
     }
 
