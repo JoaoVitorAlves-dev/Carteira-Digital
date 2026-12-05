@@ -36,12 +36,13 @@ public class TransacaoService {
         Carteira destino = carteiraRepository.findById(req.carteiraDestinoId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        Transacao entity = TransacaoMapper.toEntity(req, destino, origem);
+        if (!origem.getUsuario().getEmail().equals(auth.getName())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
 
-        Transacao transacao = transacaoRepository.findByIdAndOrigemId(entity.getId(), auth.getName())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        Transacao entity = TransacaoMapper.toEntity(req, origem, destino);
 
-        return TransacaoMapper.toDTO(transacaoRepository.save(transacao));
+        return TransacaoMapper.toDTO(transacaoRepository.save(entity));
     }
 
     public TransacaoResponse update(String id, TransacaoRequest req, Authentication auth) {

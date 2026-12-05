@@ -9,7 +9,7 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class TransacaoMapper {
 
-    public Transacao toEntity(TransacaoRequest req, Carteira destino, Carteira origem) {
+    public Transacao toEntity(TransacaoRequest req, Carteira origem, Carteira destino) {
         Transacao transacao = new Transacao();
         transacao.setCriadaEm(req.criadoEm());
         transacao.setChaveDestino(req.chaveDestino());
