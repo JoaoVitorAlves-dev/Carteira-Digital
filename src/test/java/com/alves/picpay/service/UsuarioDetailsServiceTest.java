@@ -40,7 +40,7 @@ public class UsuarioDetailsServiceTest {
 
     @Test
     void loadByUsername_nao_encontrado() {
-        String email = "pedro.murilo.galvao@padrejuliano.com";
+        String email = "manuela_silva@zepto.com.br";
         when(usuarioRepository.findByEmail(email)).thenReturn(Optional.empty());
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> usuarioDetailsService.loadUserByUsername(email));
