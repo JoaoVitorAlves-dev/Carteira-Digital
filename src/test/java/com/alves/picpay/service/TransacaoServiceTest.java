@@ -401,6 +401,102 @@ public class TransacaoServiceTest {
             verify(carteiraRepository).findById(req.carteiraDestinoId());
             verify(transacaoRepository, never()).save(transacao);
         }
+    }
+
+    @Nested
+    class deletar {
+
+        @Test
+        void deletar() {
+            String id = UUID.randomUUID().toString();
+            String idempotencykey = UUID.randomUUID().toString();
+            String transacaoId = UUID.randomUUID().toString();
+            String origemId = UUID.randomUUID().toString();
+            String destinoId = UUID.randomUUID().toString();
+
+            LocalDateTime createdAt = LocalDateTime.now();
+
+            Authentication auth = new UsernamePasswordAuthenticationToken("lucca-galvao95@gmx.ca", null, List.of());
+
+            Usuario usuarioOrigem = new Usuario(1L, "Lucca Nathan Galvão", "089.495.329-05", "lucca-galvao95@gmx.ca", "r6utxepbwt", Role.CLIENTE);
+            Usuario usuarioDestino = new Usuario(2L, "Iago Osvaldo Aparício", "310.544.469-62", "iago-aparicio72@victorseguros.com.br", "3ZxwjmI65T", Role.CLIENTE);
+
+            Carteira origem = new Carteira(origemId, usuarioOrigem, new BigDecimal("3093.21"), CarteiraStatus.ATIVA, "1.0");
+            Carteira destino = new Carteira(destinoId, usuarioDestino, new BigDecimal("2102.21"), CarteiraStatus.ATIVA, "1.0");
+
+            Transacao transacao = new Transacao(transacaoId, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.CONCLUIDA, "a3de8a3e-fd05-4d5e-b0ad-d3ed4884355e", idempotencykey, createdAt);
+
+            when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(origem));
+            when(transacaoRepository.findById(id)).thenReturn(Optional.of(transacao));
+
+            transacaoService.delete(id, auth);
+
+            verify(carteiraRepository).findByUsuarioEmail(auth.getName());
+            verify(transacaoRepository).findById(id);
+            verify(transacaoRepository).delete(transacao);
+        }
+
+        @Test
+        void deletar_origem_nao_encontrada() {
+            String id = UUID.randomUUID().toString();
+            Authentication auth = new UsernamePasswordAuthenticationToken("isaac.bernardo.dacruz@lukin4.com.br", null, List.of());
+            when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> transacaoService.delete(id, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(carteiraRepository).findByUsuarioEmail(auth.getName());
+            verify(transacaoRepository, never()).findById(id);
+            verify(transacaoRepository, never()).delete(any(Transacao.class));
+        }
+
+        @Test
+        void deletar_transacao_nao_encontrada() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("vicente_almada@santosdumonthospital.com", null, List.of());
+            String id = UUID.randomUUID().toString();
+            String transacaoId = UUID.randomUUID().toString();
+            Usuario uo = new Usuario(1L, "Vicente Igor Breno Almada", "690.155.912-70", "vicente_almada@santosdumonthospital.com", "qq3qNycxTA", Role.CLIENTE);
+
+            Carteira origem = new Carteira(id, uo, new BigDecimal("300.00"), CarteiraStatus.ATIVA, "1.0");
+
+            when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(origem));
+            when(transacaoRepository.findById(transacaoId)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> transacaoService.delete(transacaoId, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(carteiraRepository).findByUsuarioEmail(auth.getName());
+            verify(transacaoRepository).findById(transacaoId);
+            verify(transacaoRepository, never()).save(any(Transacao.class));
+        }
+
+        @Test
+        void deletar_origens_diferentes() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("vicente_almada@santosdumonthospital.com", null, List.of());
+            LocalDateTime createdAt = LocalDateTime.now();
+            String origemId = UUID.randomUUID().toString();
+            String destinoId = UUID.randomUUID().toString();
+            String transacaoId = UUID.randomUUID().toString();
+            String idempotencykey = UUID.randomUUID().toString();
+
+            Usuario uo = new Usuario(1L, "Mateus Tomás Nelson Porto", "832.853.159-38", "mateustomasporto@locare-eventos.com.br", "OfxF0UjlRu", Role.CLIENTE);
+            Usuario ud = new Usuario(2L, "André Rafael Carlos Eduardo Costa", "752.496.335-10", "andre.rafael.costa@uou.com.br", "TNRLR42F1k", Role.CLIENTE);
+
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("5321.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("9328.00"), CarteiraStatus.ATIVA, "1.0");
+
+            Transacao transacao = new Transacao(transacaoId, origem, destino, TipoTransacao.DEPOSITO, TransacaoStatus.CONCLUIDA, "", idempotencykey, createdAt);
+
+            when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(destino));
+            when(transacaoRepository.findById(transacaoId)).thenReturn(Optional.of(transacao));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> transacaoService.delete(transacaoId, auth));
+
+            assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+            verify(carteiraRepository).findByUsuarioEmail(auth.getName());
+            verify(transacaoRepository).findById(transacaoId);
+            verify(transacaoRepository, never()).delete(transacao);
+        }
 
     }
 
