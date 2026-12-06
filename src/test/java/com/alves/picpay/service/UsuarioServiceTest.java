@@ -5,6 +5,7 @@ import com.alves.picpay.domain.RefreshToken;
 import com.alves.picpay.domain.Usuario;
 import com.alves.picpay.domain.enums.Role;
 import com.alves.picpay.dto.request.RefreshTokenRequest;
+import com.alves.picpay.dto.request.RegisterRequest;
 import com.alves.picpay.dto.response.UsuarioResponse;
 import com.alves.picpay.repository.UsuarioRepository;
 import org.junit.jupiter.api.Nested;
@@ -14,6 +15,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.*;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -34,6 +37,9 @@ public class UsuarioServiceTest {
 
     @Mock
     private RefreshTokenService refreshTokenService;
+
+    @Mock
+    private PasswordEncoder encoder;
 
     @Mock
     private TokenService tokenService;
@@ -89,6 +95,24 @@ public class UsuarioServiceTest {
 
             verify(refreshTokenService).validarERotacionar(req.accessToken());
             verify(tokenService).gerarToken(refreshToken.getUsuario().getEmail());
+        }
+    }
+
+    @Nested
+    class register {
+
+        @Test
+        void registrar() {
+            RegisterRequest req = new RegisterRequest("Milena Sandra Sophia Jesus", "828.981.625-15", "milena_jesus@baltico.com.br", "nrxYOzwpo5");
+
+            when(usuarioRepository.existsByUsername(req.username())).thenReturn(false);
+            when(encoder.encode(req.password())).thenReturn(UUID.randomUUID().toString());
+
+            usuarioService.register(req);
+
+            verify(usuarioRepository).existsByUsername(req.username());
+            verify(encoder).encode(req.password());
+            verify(usuarioRepository).save(any(Usuario.class));
         }
 
     }
