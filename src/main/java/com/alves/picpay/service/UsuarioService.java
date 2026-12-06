@@ -49,7 +49,7 @@ public class UsuarioService {
     }
 
     public void register(RegisterRequest req) {
-        if (usuarioRepository.existsByUsername(req.username())) {
+        if (usuarioRepository.existsByEmail(req.email())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
 

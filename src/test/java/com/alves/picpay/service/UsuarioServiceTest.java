@@ -15,8 +15,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -105,14 +107,28 @@ public class UsuarioServiceTest {
         void registrar() {
             RegisterRequest req = new RegisterRequest("Milena Sandra Sophia Jesus", "828.981.625-15", "milena_jesus@baltico.com.br", "nrxYOzwpo5");
 
-            when(usuarioRepository.existsByUsername(req.username())).thenReturn(false);
+            when(usuarioRepository.existsByEmail(req.email())).thenReturn(false);
             when(encoder.encode(req.password())).thenReturn(UUID.randomUUID().toString());
 
             usuarioService.register(req);
 
-            verify(usuarioRepository).existsByUsername(req.username());
+            verify(usuarioRepository).existsByEmail(req.username());
             verify(encoder).encode(req.password());
             verify(usuarioRepository).save(any(Usuario.class));
+        }
+
+        @Test
+        void registrar_username_existente() {
+            RegisterRequest req = new RegisterRequest("Levi Márcio César Santos", "144.051.600-66", "levi.marcio.santos@tasaut.com.br", "ehOdbFXWdK");
+
+            when(usuarioRepository.existsByEmail(req.email())).thenReturn(true);
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> usuarioService.register(req));
+
+            assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+            verify(usuarioRepository).existsByEmail(req.email());
+            verify(encoder, never()).encode(req.password());
+            verify(usuarioRepository, never()).save(any(Usuario.class));
         }
 
     }
