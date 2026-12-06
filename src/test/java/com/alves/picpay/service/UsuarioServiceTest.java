@@ -4,6 +4,7 @@ import com.alves.picpay.config.TokenService;
 import com.alves.picpay.domain.RefreshToken;
 import com.alves.picpay.domain.Usuario;
 import com.alves.picpay.domain.enums.Role;
+import com.alves.picpay.dto.request.LoginRequest;
 import com.alves.picpay.dto.request.RefreshTokenRequest;
 import com.alves.picpay.dto.request.RegisterRequest;
 import com.alves.picpay.dto.response.UsuarioResponse;
@@ -16,19 +17,20 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.when;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -39,6 +41,9 @@ public class UsuarioServiceTest {
 
     @Mock
     private RefreshTokenService refreshTokenService;
+
+    @Mock
+    private AuthenticationManager authenticationManager;
 
     @Mock
     private PasswordEncoder encoder;
@@ -129,6 +134,31 @@ public class UsuarioServiceTest {
             verify(usuarioRepository).existsByEmail(req.email());
             verify(encoder, never()).encode(req.password());
             verify(usuarioRepository, never()).save(any(Usuario.class));
+        }
+    }
+
+    @Nested
+    class login {
+
+        @Test
+        void logar() {
+            LoginRequest req = new LoginRequest("kevin-gomes73@igui.com.br", "dexYs0Zob5");
+
+            String token = UUID.randomUUID().toString();
+
+            Usuario usuario = new Usuario(1L, "Kevin Martin Gomes", "023.214.784-11", "kevin-gomes73@igui.com.br", "dexYs0Zob5", Role.CLIENTE);
+
+            Authentication auth = new UsernamePasswordAuthenticationToken(usuario, null, List.of());
+
+            when(authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(req.email(), req.password()))).thenReturn(auth);
+            when(usuarioRepository.findByEmail(req.email())).thenReturn(Optional.of(usuario));
+            when(tokenService.gerarToken(usuario.getEmail())).thenReturn(token);
+
+            usuarioService.login(req);
+
+            verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
+            verify(usuarioRepository).findByEmail(req.email());
+            verify(tokenService).gerarToken(usuario.getEmail());
         }
 
     }

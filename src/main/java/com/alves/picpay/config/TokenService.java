@@ -24,10 +24,10 @@ public class TokenService {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String gerarToken(String username) {
+    public String gerarToken(String email) {
         return Jwts.builder()
                 .signWith(getChave())
-                .subject(username)
+                .subject(email)
                 .issuedAt(new Date())
                 .expiration(Date.from(Instant.now().plus(expirationInDays, ChronoUnit.DAYS)))
                 .compact();

@@ -7,6 +7,7 @@ import com.alves.picpay.domain.enums.Role;
 import com.alves.picpay.dto.request.LoginRequest;
 import com.alves.picpay.dto.request.RefreshTokenRequest;
 import com.alves.picpay.dto.request.RegisterRequest;
+import com.alves.picpay.dto.request.TokenResponse;
 import com.alves.picpay.dto.response.RefreshTokenResponse;
 import com.alves.picpay.dto.response.UsuarioResponse;
 import com.alves.picpay.repository.UsuarioRepository;
@@ -63,15 +64,14 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
-    public RefreshTokenResponse login(LoginRequest req) {
+    public TokenResponse login(LoginRequest req) {
         authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(req.email(), req.password()));
 
         Usuario usuario = usuarioRepository.findByEmail(req.email()).orElseThrow();
 
-        String token = tokenService.gerarToken(usuario.getNome());
-        String refresh = refreshTokenService.criar(usuario).getToken();
+        String token = tokenService.gerarToken(usuario.getEmail());
 
-        return new RefreshTokenResponse(token, refresh);
+        return new TokenResponse(token);
     }
 
     public void apagarPorToken(RefreshTokenRequest req) {

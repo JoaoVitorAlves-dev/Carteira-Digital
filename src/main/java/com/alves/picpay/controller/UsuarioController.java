@@ -3,6 +3,7 @@ package com.alves.picpay.controller;
 import com.alves.picpay.dto.request.LoginRequest;
 import com.alves.picpay.dto.request.RefreshTokenRequest;
 import com.alves.picpay.dto.request.RegisterRequest;
+import com.alves.picpay.dto.request.TokenResponse;
 import com.alves.picpay.dto.response.RefreshTokenResponse;
 import com.alves.picpay.dto.response.UsuarioResponse;
 import com.alves.picpay.service.UsuarioService;
@@ -40,7 +41,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<RefreshTokenResponse> login(@RequestBody @Valid LoginRequest req) {
+    public ResponseEntity<TokenResponse> login(@RequestBody @Valid LoginRequest req) {
         return ResponseEntity.ok().body(usuarioService.login(req));
     }
 
