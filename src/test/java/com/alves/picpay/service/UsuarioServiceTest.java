@@ -1,7 +1,10 @@
 package com.alves.picpay.service;
 
+import com.alves.picpay.config.TokenService;
+import com.alves.picpay.domain.RefreshToken;
 import com.alves.picpay.domain.Usuario;
 import com.alves.picpay.domain.enums.Role;
+import com.alves.picpay.dto.request.RefreshTokenRequest;
 import com.alves.picpay.dto.response.UsuarioResponse;
 import com.alves.picpay.repository.UsuarioRepository;
 import org.junit.jupiter.api.Nested;
@@ -12,8 +15,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.*;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -23,6 +31,12 @@ public class UsuarioServiceTest {
 
     @Mock
     private UsuarioRepository usuarioRepository;
+
+    @Mock
+    private RefreshTokenService refreshTokenService;
+
+    @Mock
+    private TokenService tokenService;
 
     @InjectMocks
     private UsuarioService usuarioService;
@@ -52,6 +66,31 @@ public class UsuarioServiceTest {
         }
     }
 
+    @Nested
+    class refresh {
 
+        @Test
+        void refresh() {
+            String accessTokenId = UUID.randomUUID().toString();
+            String refreshTokenId = UUID.randomUUID().toString();
+            RefreshTokenRequest req = new RefreshTokenRequest(accessTokenId);
+
+            String id = UUID.randomUUID().toString();
+            Usuario usuario = new Usuario(1L, "Bento Victor da Cunha", "816.172.860-79", "bento_dacunha@edepbr.com.br", "k6LUw9jHBg", Role.CLIENTE);
+
+            RefreshToken refreshToken = new RefreshToken(id, refreshTokenId, usuario, Instant.now().plus(5, ChronoUnit.HOURS));
+
+            String token = UUID.randomUUID().toString();
+
+            when(refreshTokenService.validarERotacionar(req.accessToken())).thenReturn(refreshToken);
+            when(tokenService.gerarToken(refreshToken.getUsuario().getEmail())).thenReturn(token);
+
+            usuarioService.refresh(req);
+
+            verify(refreshTokenService).validarERotacionar(req.accessToken());
+            verify(tokenService).gerarToken(refreshToken.getUsuario().getEmail());
+        }
+
+    }
 
 }

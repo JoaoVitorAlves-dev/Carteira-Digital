@@ -41,9 +41,9 @@ public class UsuarioService {
     }
 
     public RefreshTokenResponse refresh(RefreshTokenRequest req) {
-        RefreshToken refreshToken = refreshTokenService.validarERotacionar(req.refreshToken());
+        RefreshToken refreshToken = refreshTokenService.validarERotacionar(req.accessToken());
 
-        String token = tokenService.gerarToken(refreshToken.getUsuario().getNome());
+        String token = tokenService.gerarToken(refreshToken.getUsuario().getEmail());
 
         return new RefreshTokenResponse(token, refreshToken.getToken());
     }
