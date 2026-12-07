@@ -161,6 +161,25 @@ public class UsuarioServiceTest {
             verify(tokenService).gerarToken(usuario.getEmail());
         }
 
+        @Test
+        void logar_erro_usuario_nao_encontrado() {
+            LoginRequest req = new LoginRequest("sandra-barbosa99@triunfante.com.br", "kgRMNQERIK");
+
+            Usuario usuario = new Usuario(1L, "Sandra Sabrina Barbosa", "165.621.535-73", "sandra-barbosa99@triunfante.com.brr", "kgRMNQERIK", Role.CLIENTE);
+
+            Authentication auth = new UsernamePasswordAuthenticationToken(usuario, null, List.of());
+
+            when(authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(req.email(), req.password()))).thenReturn(auth);
+            when(usuarioRepository.findByEmail(req.email())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> usuarioService.login(req));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
+            verify(usuarioRepository).findByEmail(req.email());
+            verify(tokenService, never()).gerarToken(usuario.getEmail());
+        }
+
     }
 
 }

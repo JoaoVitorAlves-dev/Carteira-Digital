@@ -67,7 +67,8 @@ public class UsuarioService {
     public TokenResponse login(LoginRequest req) {
         authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(req.email(), req.password()));
 
-        Usuario usuario = usuarioRepository.findByEmail(req.email()).orElseThrow();
+        Usuario usuario = usuarioRepository.findByEmail(req.email())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         String token = tokenService.gerarToken(usuario.getEmail());
 
