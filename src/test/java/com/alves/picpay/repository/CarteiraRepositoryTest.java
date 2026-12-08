@@ -90,7 +90,7 @@ public class CarteiraRepositoryTest {
     void buscarPorIdEIdDeUsuarioVazio() {
         String id = UUID.randomUUID().toString();
 
-        Optional<Carteira> carteira = carteiraRepository.findByIdAndUsuarioId(id, 2L);
+        Optional<Carteira> carteira = carteiraRepository.findByIdAndUsuarioId(id, 99L);
 
         assertTrue(carteira.isEmpty());
     }
