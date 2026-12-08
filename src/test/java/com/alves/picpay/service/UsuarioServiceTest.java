@@ -8,7 +8,6 @@ import com.alves.picpay.dto.request.LoginRequest;
 import com.alves.picpay.dto.request.RefreshTokenRequest;
 import com.alves.picpay.dto.request.RegisterRequest;
 import com.alves.picpay.dto.response.UsuarioResponse;
-import com.alves.picpay.repository.RefreshTokenRepository;
 import com.alves.picpay.repository.UsuarioRepository;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
