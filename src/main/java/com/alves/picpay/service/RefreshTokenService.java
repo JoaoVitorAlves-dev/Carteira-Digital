@@ -19,30 +19,30 @@ public class RefreshTokenService {
     @Value("${jwt.expiration}")
     private long expiration;
 
-    private final RefreshTokenRepository refreshTokenRepository;
+    private final RefreshTokenRepository refreshTokenTokenRepositoryRepository;
 
-    public RefreshTokenService(RefreshTokenRepository refreshTokenRepository) {
-        this.refreshTokenRepository = refreshTokenRepository;
+    public RefreshTokenService(RefreshTokenRepository refreshTokenTokenRepositoryRepository) {
+        this.refreshTokenTokenRepositoryRepository = refreshTokenTokenRepositoryRepository;
     }
 
     @Transactional
-    public RefreshToken criar(Usuario usuario) {
-        refreshTokenRepository.deleteByUsuario(usuario);
+    public com.alves.picpay.domain.RefreshToken criar(Usuario usuario) {
+        refreshTokenTokenRepositoryRepository.deleteByUsuario(usuario);
 
         RefreshToken rt = new RefreshToken();
         rt.setUsuario(usuario);
         rt.setToken(UUID.randomUUID().toString());
         rt.setExpiraEm(Instant.now().plus(expiration, ChronoUnit.MINUTES));
-        return refreshTokenRepository.save(rt);
+        return refreshTokenTokenRepositoryRepository.save(rt);
     }
 
     @Transactional
-    public RefreshToken validarERotacionar(String refresh) {
-        RefreshToken atual = refreshTokenRepository.findByToken(refresh)
+    public com.alves.picpay.domain.RefreshToken validarERotacionar(String refresh) {
+        com.alves.picpay.domain.RefreshToken atual = refreshTokenTokenRepositoryRepository.findByToken(refresh)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         if (atual.getExpiraEm().isBefore(Instant.now())) {
-            refreshTokenRepository.delete(atual);
+            refreshTokenTokenRepositoryRepository.delete(atual);
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
 
@@ -51,7 +51,7 @@ public class RefreshTokenService {
 
     @Transactional
     public void apagarPorToken(String token) {
-        refreshTokenRepository.findByToken(token).ifPresent(refreshTokenRepository::delete);
+        refreshTokenTokenRepositoryRepository.findByToken(token).ifPresent(refreshTokenTokenRepositoryRepository::delete);
     }
 
 }
