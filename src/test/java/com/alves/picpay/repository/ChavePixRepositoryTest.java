@@ -43,7 +43,7 @@ public class ChavePixRepositoryTest {
     UsuarioRepository usuarioRepository;
 
     @Test
-    void findByIdAndCarteiraId() {
+    void buscarPorIdEIdDaCarteira() {
         Usuario usuario = new Usuario();
         usuario.setNome("Marcos Marcos dos Santos");
         usuario.setEmail("marcos_dossantos@homail.com");
@@ -81,7 +81,7 @@ public class ChavePixRepositoryTest {
     }
 
     @Test
-    void findByIdAndCarteiraIdFalse() {
+    void buscarPorIdEIdDaCarteiraFalso() {
         String chavePixId = UUID.randomUUID().toString();
         String carteiraId = UUID.randomUUID().toString();
 
