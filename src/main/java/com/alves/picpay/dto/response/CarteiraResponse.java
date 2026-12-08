@@ -10,6 +10,6 @@ public record CarteiraResponse(
         Usuario usuario,
         BigDecimal saldo,
         CarteiraStatus status,
-        String version
+        Integer version
 ) {
 }

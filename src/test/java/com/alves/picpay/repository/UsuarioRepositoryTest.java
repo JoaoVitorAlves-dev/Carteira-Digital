@@ -60,17 +60,17 @@ public class UsuarioRepositoryTest {
     }
 
     @Test
-    void existsByUsername() {
+    void existePorNomeDeUsuario() {
         assertTrue(usuarioRepository.existsByEmail("benedito_bento_dapaz@agnet.com.br"));
     }
 
     @Test
-    void existsByUsernameFalse() {
+    void existePorNomeDeUsuarioFalso() {
         assertFalse(usuarioRepository.existsByEmail("joao@gmail.com"));
     }
 
     @Test
-    void findByEmail() {
+    void buscarPorEmail() {
         Usuario usuario = usuarioRepository.findByEmail("benedito_bento_dapaz@agnet.com.br")
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
@@ -82,13 +82,13 @@ public class UsuarioRepositoryTest {
     }
 
     @Test
-    void findByEmailFalse() {
+    void buscarPorEmailFalso() {
         Optional<Usuario> usuario = usuarioRepository.findByEmail("benedito_bento@agnet.com.br");
         assertTrue(usuario.isEmpty());
     }
 
     @Test
-    void findAllBy() {
+    void encontrarTodosPor() {
         Pageable pageable = PageRequest.of(0, 2);
         Page<UsuarioResponse> allBy = usuarioRepository.findAllBy(pageable);
 

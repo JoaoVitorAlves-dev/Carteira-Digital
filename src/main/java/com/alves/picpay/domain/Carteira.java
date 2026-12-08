@@ -24,13 +24,14 @@ public class Carteira {
     @Column(name = "carteira_status", nullable = false)
     private CarteiraStatus status;
 
+    @Version
     @Column(name = "version", nullable = false)
-    private String version;
+    private Integer version;
 
     public Carteira() {
     }
 
-    public Carteira(String id, Usuario usuario, BigDecimal saldo, CarteiraStatus status, String version) {
+    public Carteira(String id, Usuario usuario, BigDecimal saldo, CarteiraStatus status, Integer version) {
         this.id = id;
         this.usuario = usuario;
         this.saldo = saldo;
@@ -70,11 +71,11 @@ public class Carteira {
         this.status = status;
     }
 
-    public String getVersion() {
+    public Integer getVersion() {
         return version;
     }
 
-    public void setVersion(String version) {
+    public void setVersion(Integer version) {
         this.version = version;
     }
 }

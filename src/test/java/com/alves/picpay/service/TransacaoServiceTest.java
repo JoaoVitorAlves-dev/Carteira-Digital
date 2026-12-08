@@ -76,14 +76,14 @@ public class TransacaoServiceTest {
             Usuario uo3 = new Usuario(5L, "Maitê Lavínia Maya dos Santos", "657.905.599-56", "maite-dossantos99@sheilabenavente.com.br", "6SxCTjRmli", Role.CLIENTE);
             Usuario ud3 = new Usuario(6L, "Flávia Esther Aparício", "861.831.049-22", "flavia_aparicio@dominiozeladoria.com.br", "FpD7rsuC3a", Role.CLIENTE);
 
-            Carteira co1 = new Carteira(co1id, uo1, new BigDecimal("532.03"), CarteiraStatus.ATIVA, "1.0");
-            Carteira cd1 = new Carteira(co2id, ud1, new BigDecimal("732.23"), CarteiraStatus.ATIVA, "1.0");
+            Carteira co1 = new Carteira(co1id, uo1, new BigDecimal("532.03"), CarteiraStatus.ATIVA, 1);
+            Carteira cd1 = new Carteira(co2id, ud1, new BigDecimal("732.23"), CarteiraStatus.ATIVA, 1);
 
-            Carteira co2 = new Carteira(co3id, uo2, new BigDecimal("7500.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira cd2 = new Carteira(co4id, ud2, new BigDecimal("9000.72"), CarteiraStatus.ATIVA, "1.0");
+            Carteira co2 = new Carteira(co3id, uo2, new BigDecimal("7500.00"), CarteiraStatus.ATIVA, 1);
+            Carteira cd2 = new Carteira(co4id, ud2, new BigDecimal("9000.72"), CarteiraStatus.ATIVA, 1);
 
-            Carteira co3 = new Carteira(co5id, uo3, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira cd3 = new Carteira(co6id, ud3, new BigDecimal("5200.81"), CarteiraStatus.ATIVA, "1.0");
+            Carteira co3 = new Carteira(co5id, uo3, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, 1);
+            Carteira cd3 = new Carteira(co6id, ud3, new BigDecimal("5200.81"), CarteiraStatus.ATIVA, 1);
 
             Transacao t1 = new Transacao(co7id, co1, cd1, TipoTransacao.DEPOSITO, TransacaoStatus.PENDENTE, "5f31419a-d57d-40c9-b102-452348105383", idpotencykey1, createdAt);
             Transacao t2 = new Transacao(co8id, co2, cd2, TipoTransacao.PIX, TransacaoStatus.CONCLUIDA, "535431db-ccc8-4529-82c0-0d70ba6092b7", idpotencykey2, createdAt);
@@ -121,8 +121,8 @@ public class TransacaoServiceTest {
             Usuario uo = new Usuario(1L, "Pietro Isaac Castro", "063.575.259-01", "pietro.isaac.castro@ortovip.com.br", "ZxFScDIgTw", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "Matheus Daniel da Cruz", "416.233.289-42", "matheusdanieldacruz@dkcarmo.com", "f1XwsNaI5o", Role.CLIENTE);
 
-            Carteira origem = new Carteira(origemId, uo, new BigDecimal("600.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("7500.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("600.00"), CarteiraStatus.ATIVA, 1);
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("7500.00"), CarteiraStatus.ATIVA, 1);
 
             TransacaoRequest req = new TransacaoRequest(origem.getId(), destino.getId(), TipoTransacao.PIX, TransacaoStatus.PENDENTE, "1236ce99-5473-4461-b1b4-bd65c6ccfeb3", idpotency, createdAt);
             Transacao transacao = new Transacao(transacaoId, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "1236ce99-5473-4461-b1b4-bd65c6ccfeb3", idpotency, createdAt);
@@ -176,7 +176,7 @@ public class TransacaoServiceTest {
             Usuario usuario = new Usuario(1L, "Kaique Juan Melo", "270.511.539-00", "juanmelo@munhozengenharia.com.br", "aO60FbSNTx", Role.CLIENTE);
             TransacaoRequest req = new TransacaoRequest(id, id, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "539b429f-4b8c-4d0e-977e-68c8cf461962", id, createdAt);
 
-            Carteira origem = new Carteira(id, usuario, new BigDecimal("7500.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(id, usuario, new BigDecimal("7500.00"), CarteiraStatus.ATIVA, 1);
 
             when(carteiraRepository.findById(req.carteiraOrigemId())).thenReturn(Optional.of(origem));
             when(carteiraRepository.findById(req.carteiraDestinoId())).thenReturn(Optional.empty());
@@ -200,8 +200,8 @@ public class TransacaoServiceTest {
             Usuario ud = new Usuario(2L, "Jéssica Louise Viana", "698.069.779-04", "jessica-viana99@hotmail.com", "xEOryn8bPs", Role.CLIENTE);
             TransacaoRequest req = new TransacaoRequest(origemId, destinoId, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "dc1a7eda-e67e-4d54-a6a4-c85c91f03131", idpotencykey, createdAt);
 
-            Carteira origem = new Carteira(origemId, uo, new BigDecimal("9500.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("700.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("9500.00"), CarteiraStatus.ATIVA, 1);
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("700.00"), CarteiraStatus.ATIVA, 1);
 
             when(carteiraRepository.findById(req.carteiraOrigemId())).thenReturn(Optional.of(origem));
             when(carteiraRepository.findById(req.carteiraDestinoId())).thenReturn(Optional.of(destino));
@@ -228,8 +228,8 @@ public class TransacaoServiceTest {
             String idTransacao = UUID.randomUUID().toString();
             Usuario uo = new Usuario(1L, "André Roberto Pedro Henrique Nascimento", "667.359.239-79", "andrerobertonascimento@pubdesign.com.br", "J8EUOguuDZ", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "Catarina Tânia Renata de Paula", "760.322.029-76", "catarina_tania_depaula@metroquali.com.br", "I4XKGmdM7F", Role.CLIENTE);
-            Carteira origem = new Carteira(origemId, uo, new BigDecimal("5984.21"), CarteiraStatus.ATIVA, "1.0");
-            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("4984.64"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("5984.21"), CarteiraStatus.ATIVA, 1);
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("4984.64"), CarteiraStatus.ATIVA, 1);
             TransacaoRequest req = new TransacaoRequest(origemId, destinoId, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "23b7491d-6308-41e8-9524-db3abf854b8a", idempotencykey1, createdAt);
             Transacao transacao = new Transacao(idTransacao, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "23b7491d-6308-41e8-9524-db3abf854b8a", idempotencykey1, createdAt);
             TransacaoResponse resposta = new TransacaoResponse(idTransacao, origem, destino, TipoTransacao.PIX, "23b7491d-6308-41e8-9524-db3abf854b8a", idempotencykey1, createdAt);
@@ -287,8 +287,8 @@ public class TransacaoServiceTest {
             Usuario uo = new Usuario(1L, "Yago Filipe Tomás Rocha", "211.112.389-79", "yago.filipe.rocha@estadao.com.br", "yPKwgzy1gn", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "João Pedro Henrique Alves", "251.618.929-00", "joaopedroalves@fertau.com.br", "DHMx5TtH5U", Role.CLIENTE);
 
-            Carteira origem = new Carteira(origemId, uo, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "2.0");
-            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("431.00"), CarteiraStatus.ATIVA, "2.0");
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("500.00"), CarteiraStatus.ATIVA, 2);
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("431.00"), CarteiraStatus.ATIVA, 2);
 
             Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.CONCLUIDA, "997afd32-b198-4fe8-892b-f6c4c91234a4", idempotencykey, createdAt);
 
@@ -319,8 +319,8 @@ public class TransacaoServiceTest {
             Usuario uo = new Usuario(1L, "Cláudia Fabiana das Neves", "107.215.539-74", "claudia_fabiana_dasneves@caporal.biz", "UNxelBOazG", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "Murilo Thiago Cavalcanti", "740.879.139-61", "murilo_thiago_cavalcanti@suzano.com.br", "JiCzRR8WQB", Role.CLIENTE);
 
-            Carteira origem = new Carteira(origemId, uo, new BigDecimal("6043.00"), CarteiraStatus.ATIVA, "2.0");
-            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("2182.00"), CarteiraStatus.ATIVA, "2.0");
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("6043.00"), CarteiraStatus.ATIVA, 2);
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("2182.00"), CarteiraStatus.ATIVA, 2);
 
             Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.CONCLUIDA, "602997d9-58ec-4188-84e0-591e1821c04f", idempotencykey, createdAt);
             TransacaoRequest req = new TransacaoRequest(origemId, destinoId, TipoTransacao.PAGAMENTO, TransacaoStatus.CONCLUIDA, "602997d9-58ec-4188-84e0-591e1821c04f", idempotencykey, createdAt);
@@ -351,8 +351,8 @@ public class TransacaoServiceTest {
             Usuario uo = new Usuario(1L, "Liz Jennifer Bruna Carvalho", "734.256.009-07", "lizjennifercarvalho@hoatmail.com", "UNxelBOazG", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "Severino Renan Vitor Souza", "217.061.129-04", "severino_souza@br.loreal.com", "mZe6dhnxRG", Role.CLIENTE);
 
-            Carteira origem = new Carteira(origemId, uo, new BigDecimal("4833.00"), CarteiraStatus.ATIVA, "2.0");
-            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("3216.00"), CarteiraStatus.ATIVA, "2.0");
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("4833.00"), CarteiraStatus.ATIVA, 2);
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("3216.00"), CarteiraStatus.ATIVA, 2);
 
             Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.CONCLUIDA, "63b88b29-e08d-4c64-a15c-050df45be499", idempotencykey, createdAt);
             TransacaoRequest req = new TransacaoRequest(origemId, destinoId, TipoTransacao.PAGAMENTO, TransacaoStatus.CONCLUIDA, "63b88b29-e08d-4c64-a15c-050df45be499", idempotencykey, createdAt);
@@ -383,8 +383,8 @@ public class TransacaoServiceTest {
             Usuario uo = new Usuario(1L, "Breno Martin Marcos Vinicius Aragão", "120.694.279-78", "breno.martin.aragao@tam.com.br", "o2UWhycth4", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "Emanuel Cauê Jorge Monteiro", "327.881.139-94", "emanuel-monteiro90@bol.co.br", "XM329DnOhc", Role.CLIENTE);
 
-            Carteira origem = new Carteira(origemId, uo, new BigDecimal("9218.00"), CarteiraStatus.ATIVA, "2.0");
-            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("1202.00"), CarteiraStatus.ATIVA, "2.0");
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("9218.00"), CarteiraStatus.ATIVA, 2);
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("1202.00"), CarteiraStatus.ATIVA, 2);
 
             Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.CONCLUIDA, "937cbd3e-6edc-42e6-bb54-d8fb234a97cd", idempotencykey, createdAt);
             TransacaoRequest req = new TransacaoRequest(origemId, destinoId, TipoTransacao.PAGAMENTO, TransacaoStatus.CONCLUIDA, "937cbd3e-6edc-42e6-bb54-d8fb234a97cd", idempotencykey, createdAt);
@@ -421,8 +421,8 @@ public class TransacaoServiceTest {
             Usuario usuarioOrigem = new Usuario(1L, "Lucca Nathan Galvão", "089.495.329-05", "lucca-galvao95@gmx.ca", "r6utxepbwt", Role.CLIENTE);
             Usuario usuarioDestino = new Usuario(2L, "Iago Osvaldo Aparício", "310.544.469-62", "iago-aparicio72@victorseguros.com.br", "3ZxwjmI65T", Role.CLIENTE);
 
-            Carteira origem = new Carteira(origemId, usuarioOrigem, new BigDecimal("3093.21"), CarteiraStatus.ATIVA, "1.0");
-            Carteira destino = new Carteira(destinoId, usuarioDestino, new BigDecimal("2102.21"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(origemId, usuarioOrigem, new BigDecimal("3093.21"), CarteiraStatus.ATIVA, 1);
+            Carteira destino = new Carteira(destinoId, usuarioDestino, new BigDecimal("2102.21"), CarteiraStatus.ATIVA, 1);
 
             Transacao transacao = new Transacao(transacaoId, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.CONCLUIDA, "a3de8a3e-fd05-4d5e-b0ad-d3ed4884355e", idempotencykey, createdAt);
 
@@ -457,7 +457,7 @@ public class TransacaoServiceTest {
             String transacaoId = UUID.randomUUID().toString();
             Usuario uo = new Usuario(1L, "Vicente Igor Breno Almada", "690.155.912-70", "vicente_almada@santosdumonthospital.com", "qq3qNycxTA", Role.CLIENTE);
 
-            Carteira origem = new Carteira(id, uo, new BigDecimal("300.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(id, uo, new BigDecimal("300.00"), CarteiraStatus.ATIVA, 1);
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(origem));
             when(transacaoRepository.findById(transacaoId)).thenReturn(Optional.empty());
@@ -482,10 +482,10 @@ public class TransacaoServiceTest {
             Usuario uo = new Usuario(1L, "Mateus Tomás Nelson Porto", "832.853.159-38", "mateustomasporto@locare-eventos.com.br", "OfxF0UjlRu", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "André Rafael Carlos Eduardo Costa", "752.496.335-10", "andre.rafael.costa@uou.com.br", "TNRLR42F1k", Role.CLIENTE);
 
-            Carteira origem = new Carteira(origemId, uo, new BigDecimal("5321.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("9328.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("5321.00"), CarteiraStatus.ATIVA, 1);
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("9328.00"), CarteiraStatus.ATIVA, 1);
 
-            Transacao transacao = new Transacao(transacaoId, origem, destino, TipoTransacao.DEPOSITO, TransacaoStatus.CONCLUIDA, "", idempotencykey, createdAt);
+            Transacao transacao = new Transacao(transacaoId, origem, destino, TipoTransacao.DEPOSITO, TransacaoStatus.CONCLUIDA, "d48a5f27-9013-471f-b25e-a733d2e3debb", idempotencykey, createdAt);
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(destino));
             when(transacaoRepository.findById(transacaoId)).thenReturn(Optional.of(transacao));

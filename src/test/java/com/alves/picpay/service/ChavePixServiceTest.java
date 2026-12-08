@@ -84,7 +84,7 @@ public class ChavePixServiceTest {
             ChavePixRequest req = new ChavePixRequest(uuid, "copia", new BigDecimal("100.00"), true);
             Authentication auth = new UsernamePasswordAuthenticationToken("joaovitor@gmail.com", null, List.of());
             Usuario usuario = new Usuario(1L, "joao", "021.542.121-21", "joaovitor@gmail.com", "2134", Role.CLIENTE);
-            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "10");
+            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, 1);
             ChavePix chavePix = new ChavePix(uuid, carteira, "copia", new BigDecimal("100.00"), true);
             ChavePixResponse resposta = new ChavePixResponse(uuid, carteira, "copia", new BigDecimal("100.00"), true);
 
@@ -126,7 +126,7 @@ public class ChavePixServiceTest {
             String uuid = UUID.randomUUID().toString();
             Usuario usuario = new Usuario(1L, "nana", "012.213.344-02", "sabeno@gmail.com", "1234", Role.CLIENTE);
             ChavePixRequest req = new ChavePixRequest(uuid, "origem", new BigDecimal("140.00"), true);
-            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
 
             when(carteiraRepository.findById(uuid)).thenReturn(Optional.of(carteira));
 
@@ -143,7 +143,7 @@ public class ChavePixServiceTest {
             ChavePixRequest req = new ChavePixRequest(uuid, "destino", new BigDecimal("150.00"), false);
             Authentication auth = new UsernamePasswordAuthenticationToken("joaovitor@gmail.com", null, List.of());
             Usuario usuario = new Usuario(1L, "João", "121.431.212-93", "joaovitor@gmail.com", "1234", Role.CLIENTE);
-            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("150.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("150.00"), CarteiraStatus.ATIVA, 1);
 
             when(carteiraRepository.findById(uuid)).thenReturn(Optional.of(carteira));
 
@@ -163,7 +163,7 @@ public class ChavePixServiceTest {
                 String uuidCorpo = UUID.randomUUID().toString();
                 Usuario usuarioCorpo = new Usuario(1L, "joao", "012.312.212-32", "joao@gmail.com", "12345", Role.CLIENTE);
                 ChavePixRequest corpo = new ChavePixRequest(uuidCorpo, "destino", new BigDecimal("1000.00"), true);
-                Carteira carteiraCorpo = new Carteira(uuidCorpo, usuarioCorpo, new BigDecimal("1302.00"), CarteiraStatus.ATIVA, "1.0");
+                Carteira carteiraCorpo = new Carteira(uuidCorpo, usuarioCorpo, new BigDecimal("1302.00"), CarteiraStatus.ATIVA, 1);
                 Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
 
                 ChavePix chavePix = new ChavePix(id, carteiraCorpo, "destino", new BigDecimal("200.00"), true);
@@ -211,7 +211,7 @@ public class ChavePixServiceTest {
                 Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
                 ChavePixRequest req = new ChavePixRequest(uuiddReq, "destino", new BigDecimal("100.00"), true);
                 Usuario usuario = new Usuario(1L, "joao", "012.312.212-12", "ytmarcos@gmail.com", "1234", Role.CLIENTE);
-                Carteira carteira = new Carteira(req.carteiraId(), usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+                Carteira carteira = new Carteira(req.carteiraId(), usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
 
                 when(carteiraRepository.findById(req.carteiraId())).thenReturn(Optional.of(carteira));
 
@@ -231,7 +231,7 @@ public class ChavePixServiceTest {
                 Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
 
                 Usuario usuario = new Usuario(1L, "joao", "012.331.213-21", "joao@gmail.com", "1234", Role.CLIENTE);
-                Carteira carteira = new Carteira(req.carteiraId(), usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+                Carteira carteira = new Carteira(req.carteiraId(), usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
 
                 when(carteiraRepository.findById(req.carteiraId())).thenReturn(Optional.of(carteira));
 
@@ -251,7 +251,7 @@ public class ChavePixServiceTest {
                 ChavePixRequest req = new ChavePixRequest(uuid, "destino", new BigDecimal("100.00"), true);
 
                 Usuario usuario = new Usuario(1L, "joao", "012.212.345-21", "joao@gmail.com", "2244", Role.CLIENTE);
-                Carteira carteira = new Carteira(req.carteiraId(), usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+                Carteira carteira = new Carteira(req.carteiraId(), usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
 
                 when(carteiraRepository.findById(req.carteiraId())).thenReturn(Optional.of(carteira));
                 when(chavePixRepository.findByIdAndCarteiraId(id, req.carteiraId())).thenReturn(Optional.empty());
@@ -274,7 +274,7 @@ public class ChavePixServiceTest {
                 String id = UUID.randomUUID().toString();
                 Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
                 Usuario usuario = new Usuario(1L, "joao", "012.212.312-21", "joao@gmail.com", "1212", Role.CLIENTE);
-                Carteira carteira = new Carteira(id, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+                Carteira carteira = new Carteira(id, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
                 ChavePix chavePix = new ChavePix(id, carteira, "destino", new BigDecimal("100.00"), true);
 
                 when(chavePixRepository.findById(id)).thenReturn(Optional.of(chavePix));
@@ -304,7 +304,7 @@ public class ChavePixServiceTest {
                 String id = UUID.randomUUID().toString();
                 Authentication auth = new UsernamePasswordAuthenticationToken("semautorizacao@gmail.com", null, List.of());
                 Usuario usuario = new Usuario(1L, "joao", "012.212.312-21", "joao@gmail.com", "1212", Role.CLIENTE);
-                Carteira carteira = new Carteira(id, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+                Carteira carteira = new Carteira(id, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
                 ChavePix chavePix = new ChavePix(id, carteira, "destino", new BigDecimal("100.00"), true);
 
                 when(chavePixRepository.findById(id)).thenReturn(Optional.of(chavePix));

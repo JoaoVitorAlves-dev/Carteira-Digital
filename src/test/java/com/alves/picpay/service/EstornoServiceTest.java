@@ -82,13 +82,13 @@ public class EstornoServiceTest {
             Usuario ud2 = new Usuario(5L, "Lucas Ferreira", "567.890.123-45", "lucas@email.com", "Lucas@123", Role.CLIENTE);
             Usuario ud3 = new Usuario(6L, "Beatriz Santos", "678.901.234-56", "bia@email.com", "Bia@123", Role.CLIENTE);
 
-            Carteira o1 = new Carteira(ido1, uo1, new BigDecimal("5000.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira o2 = new Carteira(ido2, uo2, new BigDecimal("2500.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira o3 = new Carteira(ido3, uo3, new BigDecimal("8750.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira o1 = new Carteira(ido1, uo1, new BigDecimal("5000.00"), CarteiraStatus.ATIVA, 1);
+            Carteira o2 = new Carteira(ido2, uo2, new BigDecimal("2500.00"), CarteiraStatus.ATIVA, 1);
+            Carteira o3 = new Carteira(ido3, uo3, new BigDecimal("8750.00"), CarteiraStatus.ATIVA, 1);
 
-            Carteira d1 = new Carteira(idd1, ud1, new BigDecimal("1200.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira d2 = new Carteira(idd2, ud2, new BigDecimal("12000.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira d3 = new Carteira(idd3, ud3, new BigDecimal("950.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira d1 = new Carteira(idd1, ud1, new BigDecimal("1200.00"), CarteiraStatus.ATIVA, 1);
+            Carteira d2 = new Carteira(idd2, ud2, new BigDecimal("12000.00"), CarteiraStatus.ATIVA, 1);
+            Carteira d3 = new Carteira(idd3, ud3, new BigDecimal("950.00"), CarteiraStatus.ATIVA, 1);
 
             Transacao t1 = new Transacao(idt1, o1, d1, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "550e8400-e29b-41d4-a716-446655440000", idpotencykey1, createdAt);
             Transacao t2 = new Transacao(idt2, o2, d2, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "bia@email.com", idpotencykey2, createdAt);
@@ -132,8 +132,8 @@ public class EstornoServiceTest {
             Authentication auth = new UsernamePasswordAuthenticationToken("marcos_dacunha@pmi.com", null, List.of());
             Usuario uo = new Usuario(1L, "Marcos Vinicius Julio da Cunha", "402.351.019-07", "marcos_dacunha@pmi.com", "3e46Ok9nWw", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "Marli Cláudia Almeida", "103.961.849-95", "marli.claudia.almeida@reval.net", "BNqZWw4M29", Role.CLIENTE);
-            Carteira origem = new Carteira(origemId, uo, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(origemId, uo, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, 1);
+            Carteira destino = new Carteira(destinoId, ud, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
             Transacao transacao = new Transacao(transacaoId, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "815a8119-d033-4f9a-94ed-761192a1b210", idpotencykey, createdAt);
             Estorno estorno = new Estorno(estornoId, transacao, "Transferência duplicada", EstornoStatus.PENDENTE, createdAt);
             EstornoResponse resposta = new EstornoResponse(estornoId, transacao, estorno.getMotivo(), estorno.getStatus(), createdAt);
@@ -167,7 +167,7 @@ public class EstornoServiceTest {
             EstornoRequest req = new EstornoRequest(id, "Destinatário incorreto", EstornoStatus.PENDENTE, createdAt);
             Authentication auth = new UsernamePasswordAuthenticationToken("simone-oliveira84@bool.com.br", null, List.of());
             Usuario usuario = new Usuario(1L, "Simone Liz Oliveira", "817.495.909-21", "simone-oliveira84@bool.com.br", "LYk6W9AAMU", Role.CLIENTE);
-            Carteira origem = new Carteira(UUID.randomUUID().toString(), usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(UUID.randomUUID().toString(), usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, 1);
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
 
@@ -186,10 +186,10 @@ public class EstornoServiceTest {
             String id = UUID.randomUUID().toString();
             LocalDateTime createdAt = LocalDateTime.now();
             Usuario usuario = new Usuario(1L, "Rafael Bryan Fernando Aparício", "072.355.479-01", "rafael.bryan.aparicio@inbox.com", "3212", Role.CLIENTE);
-            Carteira carteira = new Carteira(id, usuario, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira carteira = new Carteira(id, usuario, new BigDecimal("500.00"), CarteiraStatus.ATIVA, 1);
             Authentication auth = new UsernamePasswordAuthenticationToken("rafael.bryan.aparicio@inbox.com", null, List.of());
             EstornoRequest req = new EstornoRequest(id, "Destinatário incorreto", EstornoStatus.PENDENTE, createdAt);
-            Carteira origem = new Carteira(id, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(id, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, 1);
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(carteira));
             when(transacaoRepository.findByIdAndOrigemId(id, origem.getId())).thenReturn(Optional.empty());
@@ -210,9 +210,9 @@ public class EstornoServiceTest {
             String id = UUID.randomUUID().toString();
             LocalDateTime createdAt = LocalDateTime.now();
             Usuario usuario = new Usuario(1L, "Levi Kevin Matheus Brito", "438.061.019-57", "levi_kevin_brito@superativacoop.com.br", "3212", Role.CLIENTE);
-            Carteira carteira = new Carteira(id, usuario, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira origem = new Carteira(id, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira destino = new Carteira(id, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira carteira = new Carteira(id, usuario, new BigDecimal("500.00"), CarteiraStatus.ATIVA, 1);
+            Carteira origem = new Carteira(id, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, 1);
+            Carteira destino = new Carteira(id, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
             Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "550e8400-e29b-41d4-a716-446655440000", id, createdAt);
             EstornoRequest req = new EstornoRequest(id, "Destinatário incorreto", EstornoStatus.PENDENTE, createdAt);
 
@@ -242,9 +242,9 @@ public class EstornoServiceTest {
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
             Usuario uo = new Usuario(1L, "joao", "021.211.212-22", "joao@gmail.com", "3456", Role.CLIENTE);
             Usuario ud = new Usuario(1L, "joao", "021.211.212-22", "joao@gmail.com", "3456", Role.CLIENTE);
-            Carteira origem = new Carteira(id, uo, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira destino = new Carteira(id, ud, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira carteira = new Carteira(id, uo, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(id, uo, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
+            Carteira destino = new Carteira(id, ud, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
+            Carteira carteira = new Carteira(id, uo, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
             Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "+5511987654321", id, createdAt);
             Estorno estorno = new Estorno(id, transacao, "Transferência realizada por engano", EstornoStatus.PENDENTE, createdAt);
 
@@ -277,7 +277,7 @@ public class EstornoServiceTest {
             Usuario usuario = new Usuario(1L, "joao", "345.678.901-23", "joaovitor@gmail.com", "Joao@123", Role.CLIENTE);
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
             EstornoRequest req = new EstornoRequest(id, "Transferência realizada por engano", EstornoStatus.PENDENTE, createdAt);
-            Carteira origem = new Carteira(id, usuario, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira origem = new Carteira(id, usuario, new BigDecimal("500.00"), CarteiraStatus.ATIVA, 1);
 
             when(carteiraRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
 
@@ -300,8 +300,8 @@ public class EstornoServiceTest {
             Usuario uo = new Usuario(1L, "joao", "212.212.212-21", "joao@gmail.com", "2121", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "joao_vitor", "212.212.212-21", "joaovitor@gmail.com", "2121", Role.CLIENTE);
 
-            Carteira carteira = new Carteira(id, uo, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira destino = new Carteira(id, ud, new BigDecimal("500.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira carteira = new Carteira(id, uo, new BigDecimal("500.00"), CarteiraStatus.ATIVA, 1);
+            Carteira destino = new Carteira(id, ud, new BigDecimal("500.00"), CarteiraStatus.ATIVA, 1);
 
             Transacao origem = new Transacao(id, carteira, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "a6ddab84-64af-4467-93f1-244b50b89f07", id, createdAt);
 
@@ -321,8 +321,8 @@ public class EstornoServiceTest {
             Usuario uo = new Usuario(1L, "joao", "212.212.212-21", "joao@gmail.com", "2121", Role.CLIENTE);
             Usuario ud = new Usuario(2L, "joao_vitor", "212.212.212-21", "joao_vitor@gmail.com", "2121", Role.CLIENTE);
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
-            Carteira carteira = new Carteira(id, uo, new BigDecimal("300.00"), CarteiraStatus.ATIVA, "1.0");
-            Carteira destino = new Carteira(id, ud, new BigDecimal("300.00"), CarteiraStatus.ATIVA, "1.0");
+            Carteira carteira = new Carteira(id, uo, new BigDecimal("300.00"), CarteiraStatus.ATIVA, 1);
+            Carteira destino = new Carteira(id, ud, new BigDecimal("300.00"), CarteiraStatus.ATIVA, 1);
             Transacao transacao = new Transacao(id, carteira, destino, TipoTransacao.PIX, TransacaoStatus.PENDENTE, "cef5d1fe-9993-4a31-82fd-0a875e7f4a08", id, createdAt);
             EstornoRequest req = new EstornoRequest(id, "Valor enviado incorretamente", EstornoStatus.PENDENTE, createdAt);
 
@@ -349,8 +349,8 @@ public class EstornoServiceTest {
                 Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
                 Usuario uo = new Usuario(1L, "joao", "716.604.960-04", "joao@gmail.com", "1111", Role.CLIENTE);
                 Usuario ud = new Usuario(2L, "joao_vitor", "434.058.290-54", "joao_vitor@gmail.com", "2222", Role.CLIENTE);
-                Carteira origem = new Carteira(id, uo, new BigDecimal("5000.00"), CarteiraStatus.ATIVA, "1.0");
-                Carteira destino = new Carteira(id, ud, new BigDecimal("5221.00"), CarteiraStatus.ATIVA, "2.0");
+                Carteira origem = new Carteira(id, uo, new BigDecimal("5000.00"), CarteiraStatus.ATIVA, 1);
+                Carteira destino = new Carteira(id, ud, new BigDecimal("5221.00"), CarteiraStatus.ATIVA, 2);
                 Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.TRANSFERENCIA, TransacaoStatus.PENDENTE, "fdf11bb6-3001-4581-98d2-ec5480203288", id, createdAt);
                 Estorno estorno = new Estorno(id, transacao, "Valor enviado incorretamente", EstornoStatus.PENDENTE, createdAt);
 
@@ -385,8 +385,8 @@ public class EstornoServiceTest {
                 Authentication auth = new UsernamePasswordAuthenticationToken("renatoramos@pp33.com.br", null, List.of());
                 Usuario uo = new Usuario(1L, "Ruan Renato Cauã Ramos", "112.548.379-22", "renatoramos@pp33.com.br", "b7eFkwitez", Role.CLIENTE);
                 Usuario ud = new Usuario(2L, "Tânia Isabela Adriana Moura", "550.528.419-14", "tania_isabela_moura@nokia.com", "RSuufl1DrX", Role.CLIENTE);
-                Carteira origem = new Carteira(id, uo, new BigDecimal("4000.00"), CarteiraStatus.ATIVA, "1.0");
-                Carteira destino = new Carteira(id, ud, new BigDecimal("2000.00"), CarteiraStatus.ATIVA, "1.0");
+                Carteira origem = new Carteira(id, uo, new BigDecimal("4000.00"), CarteiraStatus.ATIVA, 1);
+                Carteira destino = new Carteira(id, ud, new BigDecimal("2000.00"), CarteiraStatus.ATIVA, 1);
                 Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.PAGAMENTO, TransacaoStatus.CONCLUIDA, "25be454d-5c71-4ab4-8a32-a1b4fc9d1e3f", id, createdAt);
                 Estorno estorno = new Estorno(id, transacao, "Valor enviado incorretamente", EstornoStatus.CONCLUIDO, createdAt);
 
@@ -408,8 +408,8 @@ public class EstornoServiceTest {
                 Authentication auth = new UsernamePasswordAuthenticationToken("jorgeigordacosta@afujita.com.br", null, List.of());
                 Usuario uo = new Usuario(1L, "Oliver Lucca Alves", "613.184.409-71", "oliver.lucca.alves@castromobile.com.br", "oThiQRxb32", Role.CLIENTE);
                 Usuario ud = new Usuario(2L, "Jorge Igor Pietro da Costa", "755.268.559-02", "jorgeigordacosta@afujita.com.br", "dgquqceFhU", Role.CLIENTE);
-                Carteira origem = new Carteira(id, uo, new BigDecimal("2034.32"), CarteiraStatus.ATIVA, "1.0");
-                Carteira destino = new Carteira(id, ud, new BigDecimal("5032.32"), CarteiraStatus.ATIVA, "1.0");
+                Carteira origem = new Carteira(id, uo, new BigDecimal("2034.32"), CarteiraStatus.ATIVA, 1);
+                Carteira destino = new Carteira(id, ud, new BigDecimal("5032.32"), CarteiraStatus.ATIVA, 1);
                 Transacao transacao = new Transacao(id, origem, destino, TipoTransacao.DEPOSITO, TransacaoStatus.PENDENTE, "", id, createdAt);
                 Estorno estorno = new Estorno(id, transacao, "Valor enviado incorretamente", EstornoStatus.PENDENTE, createdAt);
 

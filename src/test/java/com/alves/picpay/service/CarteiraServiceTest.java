@@ -55,9 +55,9 @@ public class CarteiraServiceTest {
             Usuario u2 = new Usuario(2L, "Lorenzo", "343.922.672-31", "joao@gmail.com", "1235", Role.CLIENTE);
             Usuario u3 = new Usuario(3L, "Cadar", "112.233.341-24", "joaovitor@gmail.com", "1345", Role.CLIENTE);
 
-            Carteira c1 = new Carteira(UUID.randomUUID().toString(), u1, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.4");
-            Carteira c2 = new Carteira(UUID.randomUUID().toString(), u2, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.4");
-            Carteira c3 = new Carteira(UUID.randomUUID().toString(), u3, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.4");
+            Carteira c1 = new Carteira(UUID.randomUUID().toString(), u1, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
+            Carteira c2 = new Carteira(UUID.randomUUID().toString(), u2, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
+            Carteira c3 = new Carteira(UUID.randomUUID().toString(), u3, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
 
             Page<Carteira> carteiras = new PageImpl<>(List.of(c1, c2, c3), pageable, 3);
 
@@ -86,11 +86,11 @@ public class CarteiraServiceTest {
         @DisplayName("cria uma carteira com sucesso")
         void criarCarteira() {
             String uuid = UUID.randomUUID().toString();
-            CarteiraRequest req = new CarteiraRequest(1L, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.4");
+            CarteiraRequest req = new CarteiraRequest(1L, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
             Usuario usuario = new Usuario(1L, "João", "013.921.202-21", "ytmarcos43@gmail.com", "12345", Role.CLIENTE);
-            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.4");
+            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
             Authentication auth = new UsernamePasswordAuthenticationToken("ytmarcos43@gmail.com", null, List.of());
-            CarteiraResponse resposta = new CarteiraResponse(uuid, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.4");
+            CarteiraResponse resposta = new CarteiraResponse(uuid, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
 
             when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
             when(carteiraRepository.save(any(Carteira.class))).thenReturn(carteira);
@@ -113,7 +113,7 @@ public class CarteiraServiceTest {
         @Test
         @DisplayName("Criar carteira com erro de busca de id")
         void criarCarteira_erro_busca_por_id() {
-            CarteiraRequest req = new CarteiraRequest(1L, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "1.5");
+            CarteiraRequest req = new CarteiraRequest(1L, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, 1);
             Authentication auth = new UsernamePasswordAuthenticationToken("joao9899@gmail.com", null, List.of());
 
             when(usuarioRepository.findById(1L)).thenReturn(Optional.empty());
@@ -127,7 +127,7 @@ public class CarteiraServiceTest {
 
         @Test
         void criarCarteira_sem_autorizacao() {
-            CarteiraRequest req = new CarteiraRequest(1L, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "4.1");
+            CarteiraRequest req = new CarteiraRequest(1L, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, 1);
             Usuario usuario = new Usuario(1L, "João", "212.212.331-21", "joaofucture@gmail.com", "12345", Role.CLIENTE);
             Authentication auth = new UsernamePasswordAuthenticationToken("joaoantfucture@gmail.com", null, List.of());
 
@@ -148,11 +148,11 @@ public class CarteiraServiceTest {
         @Test
         void atualizarCarteira() {
             String uuid = UUID.randomUUID().toString();
-            CarteiraRequest req = new CarteiraRequest(1L, new BigDecimal("200.00"), CarteiraStatus.ATIVA, "10.10");
+            CarteiraRequest req = new CarteiraRequest(1L, new BigDecimal("200.00"), CarteiraStatus.ATIVA, 1);
             Authentication auth = new UsernamePasswordAuthenticationToken("joao.alves@gmail.com", null, List.of());
             Usuario usuario = new Usuario(1L, "joao", "021.334.421-21", "joao.alves@gmail.com", "1234", Role.CLIENTE);
-            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "5.10");
-            CarteiraResponse resposta = new CarteiraResponse(uuid, usuario, new BigDecimal("200.00"), CarteiraStatus.ATIVA, "10.10");
+            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
+            CarteiraResponse resposta = new CarteiraResponse(uuid, usuario, new BigDecimal("200.00"), CarteiraStatus.ATIVA, 1);
 
             when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
             when(carteiraRepository.findByIdAndUsuarioId(uuid, 1L)).thenReturn(Optional.of(carteira));
@@ -175,7 +175,7 @@ public class CarteiraServiceTest {
         void atualizarCarteira_usuario_nao_encontrado() {
             String uuid = UUID.randomUUID().toString();
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
-            CarteiraRequest req = new CarteiraRequest(99L, new BigDecimal("100.00"), CarteiraStatus.ATIVA, "1.0");
+            CarteiraRequest req = new CarteiraRequest(99L, new BigDecimal("100.00"), CarteiraStatus.ATIVA, 1);
 
             when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
 
@@ -190,7 +190,7 @@ public class CarteiraServiceTest {
         void atualizarCarteira_sem_autorizacao() {
             String uuid = UUID.randomUUID().toString();
             Usuario usuario = new Usuario(1L, "joao", "021.334.421-21", "joao.alves@gmail.com", "1234", Role.CLIENTE);
-            CarteiraRequest req = new CarteiraRequest(1L, new BigDecimal("59428.00"), CarteiraStatus.ATIVA, "5.9");
+            CarteiraRequest req = new CarteiraRequest(1L, new BigDecimal("59428.00"), CarteiraStatus.ATIVA, 5);
             Authentication auth = new UsernamePasswordAuthenticationToken("joao.alves.jorlan@gmail.com", null, List.of());
 
             when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
@@ -210,7 +210,7 @@ public class CarteiraServiceTest {
         void apagar() {
             String uuid = UUID.randomUUID().toString();
             Usuario usuario = new Usuario(1L, "joao", "021.334.421-21", "joao.alves@gmail.com", "1234", Role.CLIENTE);
-            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "9.0");
+            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, 9);
             Authentication auth = new UsernamePasswordAuthenticationToken("joao.alves@gmail.com", null, List.of());
 
             when(carteiraRepository.findById(uuid)).thenReturn(Optional.of(carteira));
@@ -239,7 +239,7 @@ public class CarteiraServiceTest {
         void apagar_carteira_sem_autorizacao() {
             String uuid = UUID.randomUUID().toString();
             Usuario usuario = new Usuario(1L, "jao", "012.212.345-12", "joaovitor@gmail.com", "12345", Role.CLIENTE);
-            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, "10.0");
+            Carteira carteira = new Carteira(uuid, usuario, new BigDecimal("1000.00"), CarteiraStatus.ATIVA, 10);
             Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
 
             when(carteiraRepository.findById(uuid)).thenReturn(Optional.of(carteira));
